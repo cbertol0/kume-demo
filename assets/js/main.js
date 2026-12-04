@@ -1,8 +1,8 @@
-/* küme — sitio
+/* Küme — demo de rediseño
    Animaciones: GSAP + ScrollTrigger, scroll suave con Lenis.
    Todo lo visual se degrada bien: sin JS, sin librerías o con
    "reducir movimiento" el sitio se ve completo y sin animaciones.
-   Este archivo lo usan la portada (index.html) y "Sobre küme":
+   Este archivo lo usan la portada (index.html) y "Sobre Küme":
    cada bloque se activa solo si existen sus elementos. */
 
 (() => {
@@ -88,61 +88,38 @@
   });
 
   /* ------------------------------------------------------------------
-     Formulario de contacto: valida y envía a contacto.php (que manda el mail a info@kume.com.ar)
+     Formulario (demo: valida, pero no envía nada)
      ------------------------------------------------------------------ */
-  const enDemo = /github\.io$/.test(location.hostname);
-  $$('#form-contacto, #form-comercio').forEach((form) => {
+  const form = $('#form-contacto');
+  if (form) {
     const status = $('.form__status', form);
     const messages = {
-      nombre: 'Escriba su nombre.',
-      email: 'Escriba un email válido, por ejemplo nombre@dominio.com.',
-      mensaje: 'Cuéntenos en qué podemos ayudarle.',
-      comercio: 'Escriba el nombre de su comercio.',
-      rubro: 'Elija el tipo de comercio.',
-      localidad: 'Escriba su localidad y provincia.'
+      nombre: 'Escribí tu nombre.',
+      email: 'Escribí un email válido, por ejemplo nombre@dominio.com.',
+      mensaje: 'Contanos en qué te podemos ayudar.'
     };
-    const campos = () => $$('input:not([type="hidden"]), textarea, select', form);
     const showError = (field, on) => {
       field.setAttribute('aria-invalid', on ? 'true' : 'false');
       const slot = $(`[data-error-for="${field.name}"]`, form);
-      if (slot) slot.textContent = on ? (messages[field.name] || 'Revise este dato.') : '';
+      if (slot) slot.textContent = on ? messages[field.name] : '';
     };
-    campos().forEach((f) => {
-      const ev = f.tagName === 'SELECT' ? 'change' : 'input';
-      f.addEventListener(ev, () => { if (f.validity.valid) showError(f, false); });
+    $$('input, textarea', form).forEach((f) => {
+      f.addEventListener('input', () => { if (f.validity.valid) showError(f, false); });
     });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       status.textContent = '';
       let firstInvalid = null;
-      campos().forEach((f) => {
+      $$('input, textarea', form).forEach((f) => {
         const bad = !f.validity.valid;
         showError(f, bad);
         if (bad && !firstInvalid) firstInvalid = f;
       });
       if (firstInvalid) { firstInvalid.focus(); return; }
-      if (enDemo) {
-        status.textContent = 'Esto es el demo: el formulario no envía desde acá. En kume.com.ar llega a info@kume.com.ar.';
-        return;
-      }
-      const btn = $('button[type="submit"]', form);
-      btn.disabled = true;
-      status.textContent = 'Enviando…';
-      fetch(form.getAttribute('action') || 'contacto.php', { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-        .then((r) => r.json().catch(() => ({ ok: false })).then((d) => ({ ok: r.ok && d.ok, d })))
-        .then(({ ok, d }) => {
-          if (ok) {
-            status.textContent = 'Gracias, recibimos su consulta. Le responderemos a la brevedad.';
-            form.reset();
-          } else {
-            if (d && d.detalle) console.warn('contacto.php:', d.detalle);
-            status.textContent = (d && d.error) || 'No se pudo enviar. Escríbanos a info@kume.com.ar.';
-          }
-        })
-        .catch(() => { status.textContent = 'No se pudo enviar. Escríbanos a info@kume.com.ar.'; })
-        .finally(() => { btn.disabled = false; });
+      status.textContent = 'Demo: en el sitio final este mensaje llegaría a info@kume.com.ar.';
+      form.reset();
     });
-  });
+  }
 
   /* ------------------------------------------------------------------
      Imágenes remotas con respaldo (fotos que se cargan desde kume.com.ar)
@@ -288,25 +265,25 @@
         color: 'verde', img: 'assets/img/pack-gatos.webp',
         label: 'Alimento holístico', title: 'Gatos',
         text: 'Grain free, libre de granos, con componentes herbales naturales. Con control de bolas de pelo y cuidado del tracto urinario.',
-        pres: '1,5 kg y 10 kg'
+        pres: '1,5 kg'
       },
       'omegas': {
         color: 'gris', img: 'assets/img/pack-omegas.webp',
-        label: 'Suplemento dietario', title: 'Omegas 3 y 6',
+        label: 'Suplemento alimenticio', title: 'Omegas 3 y 6',
         text: 'Aceite de pescados azules de mares fríos con vitamina E. Favorece una piel humectada y elástica, con el pelo suave y brillante.',
         pres: '250 ml y 500 ml'
       },
       'muscular-plus': {
         color: 'violeta', img: 'assets/img/pack-muscular-plus.webp',
-        label: 'Concentrado proteico en polvo', title: 'Muscular Plus',
-        text: 'El suplemento proteico para el desarrollo y regeneración muscular - alta competencia -',
+        label: 'Concentrado proteico', title: 'Muscular Plus',
+        text: 'Suplemento proteico para el desarrollo muscular de la alta competencia. También como soporte nutricional en pacientes oncológicos.',
         pres: '250 g'
       },
       'recovery-forte': {
         color: 'violeta', img: 'assets/img/pack-recovery-forte.webp',
-        label: 'Concentrado proteico en polvo', title: 'Recovery Forte',
-        text: 'Cuando hay razones específicas para reforzar la alimentación y la recuperación en adultos y cachorros.',
-        pres: '250 g'
+        label: 'Concentrado proteico', title: 'Recovery Forte',
+        text: 'Cuando hay razones específicas para reforzar la alimentación: convalecencia, post cirugía o recuperación de peso.',
+        pres: '150 g y 250 g'
       }
     };
 
@@ -319,10 +296,10 @@
     };
 
     const PARA = {
-      diario: { perro: 'Para su perro, todos los días', gato: 'Para su gato, todos los días' },
-      pelo: { perro: 'Para la piel y el pelo de su perro', gato: 'Para la piel y el pelo de su gato' },
-      muscular: { perro: 'Para el desarrollo muscular de su perro', gato: 'Para el desarrollo muscular de su gato' },
-      recuperacion: { perro: 'Para la recuperación de su perro', gato: 'Para la recuperación de su gato' }
+      diario: { perro: 'Para tu perro, todos los días', gato: 'Para tu gato, todos los días' },
+      pelo: { perro: 'Para la piel y el pelo de tu perro', gato: 'Para la piel y el pelo de tu gato' },
+      muscular: { perro: 'Para el desarrollo muscular de tu perro', gato: 'Para el desarrollo muscular de tu gato' },
+      recuperacion: { perro: 'Para la recuperación de tu perro', gato: 'Para la recuperación de tu gato' }
     };
 
     const out = $('#guia-resultado');
@@ -345,7 +322,6 @@
       els.text.textContent = pr.text;
       els.pres.textContent = pr.pres;
       els.cta.dataset.detalle = id;
-      els.cta.setAttribute('href', '#producto-' + id);
       if (animate) gsap.fromTo(out, { autoAlpha: .35 }, { autoAlpha: 1, duration: .35, ease: 'power2.out' });
     };
 
@@ -357,7 +333,7 @@
      Dónde comprar: filtro por zona (sin JS se ve el listado completo)
      ------------------------------------------------------------------ */
   const stores = $('.stores');
-  if (stores && $('#stores-empty')) {
+  if (stores) {
     const list = $$('.store', stores);
     const vacio = $('#stores-empty');
     radioGroup($('[data-grupo="zona"]', stores), (zona) => {
@@ -555,7 +531,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Botones "magnéticos" (solo con mouse)
+     Botones "magnéticos" y cursor personalizado (solo con mouse)
      ------------------------------------------------------------------ */
   if (finePointer) {
     $$('[data-magnetic]').forEach((el) => {
@@ -569,6 +545,18 @@
       el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
     });
 
+    const cursor = $('.cursor');
+    const cx = gsap.quickTo(cursor, 'x', { duration: 0.35, ease: 'power3' });
+    const cy = gsap.quickTo(cursor, 'y', { duration: 0.35, ease: 'power3' });
+    window.addEventListener('pointermove', (e) => {
+      cursor.classList.add('is-visible');
+      cx(e.clientX);
+      cy(e.clientY);
+    }, { passive: true });
+    document.addEventListener('pointerover', (e) => {
+      cursor.classList.toggle('is-active', !!e.target.closest('a, button, summary, [data-cursor]'));
+    });
+    root.addEventListener('pointerleave', () => cursor.classList.remove('is-visible'));
 
     /* Paneles de producto: la silueta y la foto se mueven un poco en sentido contrario al mouse */
     $$('.panel').forEach((panel) => {
@@ -590,12 +578,48 @@
     });
   }
 
-  /* Alimento holístico: los textos entran al aparecer; la flor se anima sola en loop (CSS) */
-  if ($('.story')) {
-    gsap.from($$('.story .step'), {
-      y: 32, autoAlpha: 0, duration: .9, ease: 'power3.out', stagger: .14,
-      scrollTrigger: { trigger: '.story__steps', start: 'top 82%' }
+  /* ------------------------------------------------------------------
+     Scrollytelling: la ramita crece a medida que se lee (sección fijada)
+     ------------------------------------------------------------------ */
+  const story = $('.story');
+  if (story) {
+    const steps = $$('.step', story);
+    const drawables = $$('.draw', story);
+    const groups = $$('[data-group]', story).map((g) => $$('.leaf', g));
+    const stem = $('.stem', story);
+
+    drawables.forEach((p) => {
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
     });
+    gsap.set($$('.leaf', story), { fillOpacity: 0 });
+    story.classList.add('is-pinned');
+    gsap.set(steps.slice(1), { autoAlpha: 0, y: 28 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: story,
+        start: 'top top',
+        end: () => '+=' + Math.round(window.innerHeight * 2.1),
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true
+      }
+    });
+
+    tl.to(stem, { strokeDashoffset: 0, duration: 3 }, 0);
+    steps.forEach((step, i) => {
+      if (i > 0) tl.to(step, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out' }, i + 0.02);
+      tl.to(groups[i], { strokeDashoffset: 0, duration: 0.7, stagger: 0.12 }, i + 0.05);
+      tl.to(groups[i], { fillOpacity: (idx, el) => (el.classList.contains('leaf--top') ? 1 : 0.9), duration: 0.25 }, i + 0.7);
+      if (i < steps.length - 1) {
+        tl.to(step, { autoAlpha: 0, y: -28, duration: 0.2, ease: 'power2.in' }, i + 0.82);
+      }
+    });
+    tl.to({}, { duration: 0.15 }); // pausa final con todo visible
   }
 
   /* ------------------------------------------------------------------
@@ -610,7 +634,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Sobre küme
+     Sobre Küme
      ------------------------------------------------------------------ */
   if ($('.about-hero')) {
     gsap.from('.about-hero__copy > *', {
@@ -657,7 +681,7 @@
     });
   }
 
-  if ($('.store')) {
+  if ($('.stores')) {
     gsap.from('.store', {
       y: 26, autoAlpha: 0, duration: .6, ease: 'power3.out', stagger: .05,
       scrollTrigger: { trigger: '.stores__list', start: 'top 85%' }
@@ -740,43 +764,13 @@
     });
   });
 
-  /* Escena de la línea: los envases suben al frente, perro y gato entran de los costados,
-     los ingredientes flotan a distinta velocidad con el scroll (y con el mouse en PC) */
-  const escena = $('.escena');
-  if (escena) {
-    const prods = $$('.escena__prod', escena);
-    const ings = $$('.escena__ing', escena);
-    const perro = $('.escena__perro', escena);
-    const gato = $('.escena__gato', escena);
-    const tl = gsap.timeline({ scrollTrigger: { trigger: escena, start: 'top 80%' } });
-    tl.fromTo([perro, gato], { autoAlpha: 0, xPercent: (i) => (i ? 18 : -18) }, { autoAlpha: 1, xPercent: 0, duration: 1.4, ease: 'expo.out' })
-      .fromTo(prods, { autoAlpha: 0, yPercent: 22 }, { autoAlpha: 1, yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: .08 }, .15)
-      .fromTo(ings, { autoAlpha: 0, yPercent: 60 }, { autoAlpha: 1, yPercent: 0, duration: 1.1, ease: 'power3.out', stagger: { each: .04, from: 'center' } }, .35);
-    /* parallax con el scroll: cada capa se mueve según su profundidad (data-depth) */
-    $$('.escena__capa', escena).forEach((el) => {
-      const d = parseFloat(el.dataset.depth) || .3;
-      gsap.fromTo(el, { y: d * 70 }, {
-        y: d * -70, ease: 'none',
-        scrollTrigger: { trigger: escena, start: 'top bottom', end: 'bottom top', scrub: true }
-      });
+  /* Foto de la línea: se destapa de abajo hacia arriba y se acomoda */
+  const linea = $('.products__photo');
+  if (linea) {
+    gsap.fromTo(linea, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.18 }, {
+      clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.3, ease: 'expo.out',
+      scrollTrigger: { trigger: linea, start: 'top 88%' }
     });
-    /* PC: con el mouse la escena gana profundidad; los envases se destacan al pasar por encima */
-    if (finePointer) {
-      const capas = $$('.escena__capa', escena).map((el) => ({
-        x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }),
-        d: parseFloat(el.dataset.depth) || .3
-      }));
-      escena.addEventListener('pointermove', (e) => {
-        const r = escena.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        capas.forEach((c) => c.x(-nx * c.d * 60));
-      });
-      escena.addEventListener('pointerleave', () => capas.forEach((c) => c.x(0)));
-      prods.forEach((el) => {
-        el.addEventListener('pointerenter', () => gsap.to(el, { scale: 1.05, duration: .5, ease: 'power3.out' }));
-        el.addEventListener('pointerleave', () => gsap.to(el, { scale: 1, duration: .6, ease: 'power3.out' }));
-      });
-    }
   }
 
   /* Paneles de producto: entrada escalonada (en PC); en carrusel, entran de costado */
@@ -787,8 +781,8 @@
         yPercent: 18, clipPath: 'inset(100% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', stagger: .09,
         scrollTrigger: { trigger: panelsEl, start: 'top 82%' }
       });
-      gsap.fromTo($$('.panel__pack img', panelsEl), { y: 120 }, {
-        y: 0, clearProps: 'transform', duration: 1.3, ease: 'expo.out', stagger: .09, delay: .15,
+      gsap.from($$('.panel__pack img', panelsEl), {
+        y: 120, rotation: (i) => (i % 2 ? 6 : -6), duration: 1.3, ease: 'expo.out', stagger: .09, delay: .15,
         scrollTrigger: { trigger: panelsEl, start: 'top 82%' }
       });
     });
@@ -800,7 +794,7 @@
     });
   }
 
-  /* küme en números: cuentan hasta su valor y engordan de fino a bold (tipografía variable) */
+  /* Küme en números: cuentan hasta su valor y engordan de fino a bold (tipografía variable) */
   const stats = $$('.stat__n');
   if (stats.length) {
     stats.forEach((el) => {

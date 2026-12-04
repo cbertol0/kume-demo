@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recovery Forte | Concentrado proteico para perros y gatos | küme</title>
+  <meta name="description" content="küme Recovery Forte: concentrado proteico en polvo para perros y gatos en convalecencia, con necesidades especiales o cachorros huérfanos. Formulado por veterinarios.">
+  <link rel="canonical" href="https://kume.com.ar/recovery-forte.html">
+  <meta property="og:url" content="https://kume.com.ar/recovery-forte.html">
+  <meta property="og:image" content="https://kume.com.ar/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="küme Alimento">
+  <meta property="og:title" content="Recovery Forte | küme">
+  <meta property="og:description" content="Concentrado proteico en polvo para perros y gatos. Formulado por veterinarios.">
+  <meta property="og:locale" content="es_AR">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <meta name="robots" content="noindex">
+  <style>
+    /* Solo de esta página (Recovery Forte). Va acá para no depender de la caché de styles.css */
+    .page-rf { --rf: var(--violeta); }
+    .rf-demo { margin: 0; padding: 10px var(--gutter); background: #f3edf6; color: var(--negro); font-size: .92em; text-align: center; }
+    .rf-demo b { color: var(--violeta); }
+
+    .rf-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(36px, 6vw, 90px) var(--gutter) clamp(48px, 7vw, 110px); }
+    .rf-tag { font-weight: 700; color: var(--rf); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+    .rf-title { font-size: clamp(3rem, 8vw, 7rem); font-weight: 200; line-height: .95; letter-spacing: -.045em; margin-bottom: 24px; }
+    .rf-title em { font-style: normal; color: var(--rf); font-weight: 600; }
+    .rf-lead { font-size: clamp(1.15rem, 1.7vw, 1.5rem); max-width: 30ch; margin-bottom: 24px; }
+    .rf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+    .rf-chips li { border: 1.5px solid var(--negro); border-radius: 999px; padding: 5px 14px; font-size: .92em; font-weight: 500; }
+    .rf-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+    .rf-btn { min-height: 60px; padding: 0 34px; font-size: 1.08em; }
+    .rf-link { font-weight: 600; text-underline-offset: 4px; }
+    .rf-firma { margin-top: 28px; padding-left: 14px; border-left: 4px solid var(--rf); color: var(--gris); max-width: 40ch; }
+
+    .rf-video { position: relative; justify-self: center; width: min(100%, 380px); aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; background: #111; box-shadow: 0 30px 80px -30px rgba(70, 30, 90, .55); }
+    .rf-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rf-sound { position: absolute; left: 14px; top: 14px; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(255,255,255,.92); color: var(--negro); font: inherit; font-size: .85em; font-weight: 600; cursor: pointer; }
+
+    .rf-sec { padding: clamp(64px, 9vw, 130px) var(--gutter); }
+    .rf-sec > h2, .rf-split h2 { margin-bottom: clamp(28px, 4vw, 48px); max-width: 20ch; }
+    .rf-sec--humo { background: var(--humo); }
+    .rf-sec--negro { background: var(--negro); color: var(--blanco); }
+    .rf-sec--negro .eyebrow { color: #c9a8d6; }
+    .rf-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: start; }
+    .rf-split--center { align-items: center; }
+
+    .rf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .rf-card { padding: clamp(24px, 3vw, 36px); border-radius: 22px; color: var(--blanco); display: grid; gap: 10px; align-content: start; min-height: 260px; }
+    .rf-card--violeta { background: var(--violeta); }
+    .rf-card--negro { background: var(--negro); }
+    .rf-card--gris { background: var(--gris); }
+    .rf-card__n { font-size: 3rem; font-weight: 200; line-height: 1; opacity: .7; }
+    .rf-card h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 400; }
+
+    .rf-steps { border-top: 2px solid var(--negro); }
+    .rf-steps li { padding: 16px 0; border-bottom: 1px solid #cfcfcf; font-size: 1.08em; }
+    .rf-steps b { display: block; font-size: 1.2em; font-weight: 600; color: var(--rf); }
+    .rf-h3 { font-size: 1.7rem; font-weight: 400; margin-bottom: 10px; }
+    .rf-small { color: var(--gris); font-size: .95em; margin: 0 0 8px; }
+    .rf-sec--negro .rf-small { color: #b9b4b5; }
+
+    .rf-pack { justify-self: center; width: min(100%, 360px); padding: 32px; border-radius: 28px; background: radial-gradient(circle at 50% 40%, #f3edf6, var(--humo) 70%); }
+    .rf-pack img { width: 100%; height: auto; }
+    .rf-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+    .rf-nums p { border-top: 4px solid var(--rf); padding-top: 12px; }
+    .rf-nums strong { display: block; font-size: clamp(3.4rem, 6vw, 5.5rem); font-weight: 200; line-height: 1; letter-spacing: -.04em; }
+    .rf-nums small { font-size: .45em; font-weight: 400; }
+    .rf-nums span { color: var(--gris); }
+    .rf-chips--ingr li { border-color: var(--rf); color: #5c3a69; }
+    .rf-ingr { margin-top: 8px; }
+    .rf-ingr .analysis { margin: 8px 0 18px; }
+
+    .rf-text { font-size: 1.15em; max-width: 44ch; margin-bottom: 28px; }
+    .rf-btn--claro { border-color: var(--blanco); color: var(--blanco); }
+    .rf-btn--claro:hover { background: var(--blanco); color: var(--negro); }
+    .rf-vets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .rf-vets img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 18px; }
+    .rf-vets span { display: block; margin-top: 10px; font-weight: 600; }
+
+    .rf-pendiente { border: 2px dashed var(--rf); border-radius: 18px; padding: clamp(20px, 3vw, 32px); max-width: 70ch; background: #faf7fb; }
+    .rf-pendiente b { color: var(--rf); }
+    .rf-pendiente--suave { background: var(--blanco); max-width: 80ch; }
+    .rf-pendiente__tag { font-size: .9em; font-weight: 600; color: var(--rf); margin-bottom: 8px; }
+    .rf-faq details { border-bottom: 1px solid #cfcfcf; }
+    .rf-faq summary { cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 1.08em; }
+    .rf-faq details p { padding-bottom: 16px; max-width: 62ch; }
+
+    .rf-cierre { display: grid; justify-items: center; text-align: center; gap: 12px; padding: clamp(64px, 9vw, 130px) var(--gutter) clamp(96px, 12vw, 150px); background: linear-gradient(#fff, #f3edf6); }
+    .rf-cierre img { width: 170px; height: auto; margin-bottom: 8px; }
+    .rf-cierre h2 { font-weight: 200; }
+    .rf-cierre .rf-btn { margin: 16px 0 24px; }
+    .rf-claim { font-weight: 600; max-width: 36ch; }
+
+    .rf-bar { display: none; }
+
+    @media (max-width: 899px) {
+      .rf-hero, .rf-split { grid-template-columns: 1fr; }
+      .rf-video { order: -1; width: min(100%, 340px); }
+      .rf-cards { grid-template-columns: 1fr; }
+      .rf-card { min-height: 0; }
+      .rf-pack { order: -1; width: min(70%, 280px); }
+      .rf-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--blanco); border-top: 1px solid var(--humo); box-shadow: 0 -8px 24px rgba(0,0,0,.08); font-weight: 600; transform: translateY(110%); transition: transform .3s var(--ease); }
+      .rf-bar.is-on { transform: none; }
+      .site-footer { padding-bottom: 90px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="page-about page-rf">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="küme, volver al inicio">
+      <img src="assets/img/logo-fino.svg" alt="küme" width="112" height="36">
+    </a>
+
+    <nav id="site-nav" class="site-nav" aria-label="Principal">
+      <ul>
+        <li><a href="index.html#productos">Productos</a></li>
+        <li><a href="index.html#holistico">Alimento holístico</a></li>
+        <li><a href="sobre-kume.html">Sobre küme</a></li>
+        <li><a href="comprar.html">Dónde comprar</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="index.html#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--small" data-magnetic href="https://tienda.kume.com.ar/" target="_blank" rel="noopener">Tienda online</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
+  </header>
+
+  <main id="contenido">
+
+    <p class="rf-demo" role="note"><b>Demo para revisión.</b> Todavía no está publicada. Los bloques con borde punteado se completan con küme.</p>
+
+    <!-- 1. Hero: video + compra -->
+    <section class="rf-hero" aria-labelledby="rf-titulo">
+      <div class="rf-hero__text">
+        <p class="rf-tag">Concentrado proteico en polvo</p>
+        <h1 id="rf-titulo" class="rf-title">Recovery <em>Forte</em></h1>
+        <p class="rf-lead">Cuando su perro o su gato atraviesa una convalecencia y necesita un aporte extra de proteínas y energía.</p>
+        <ul class="rf-chips">
+          <li>Para perros y gatos</li>
+          <li>Todas las categorías</li>
+          <li>Pote de 250 g</li>
+        </ul>
+        <div class="rf-cta">
+          <a class="btn btn--dark rf-btn" data-magnetic href="https://tienda.kume.com.ar/productos/suplemento-kume-recovery-forte-para-perros-y-gatos-x-250g/" target="_blank" rel="noopener">Comprar en la tienda online</a>
+          <a class="rf-link" href="#como-se-usa">Ver cómo se usa</a>
+        </div>
+        <p class="rf-firma">Formulado por dos veterinarios con más de 30 años de experiencia en nutrición.</p>
+      </div>
+      <figure class="rf-video">
+        <video id="rf-video" src="assets/video/recovery-forte.mp4" poster="assets/img/recovery/poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Video de küme Recovery Forte, 30 segundos"></video>
+        <button class="rf-sound" type="button" aria-pressed="false">Activar sonido</button>
+      </figure>
+    </section>
+
+    <!-- 2. Para qué se usa -->
+    <section class="rf-sec" aria-labelledby="rf-para">
+      <p class="eyebrow">¿Para qué se usa?</p>
+      <h2 id="rf-para">Un refuerzo cuando más lo necesita</h2>
+      <ul class="rf-cards">
+        <li class="rf-card rf-card--violeta">
+          <span class="rf-card__n">1</span>
+          <h3>Convalecencia</h3>
+          <p>Para aportar energía en caso de convalecencia, post cirugía o recuperación de peso.</p>
+        </li>
+        <li class="rf-card rf-card--negro">
+          <span class="rf-card__n">2</span>
+          <h3>Soporte nutricional</h3>
+          <p>Como soporte nutricional en el manejo de patologías.</p>
+        </li>
+        <li class="rf-card rf-card--gris">
+          <span class="rf-card__n">3</span>
+          <h3>Cachorros</h3>
+          <p>Para cachorros huérfanos, como sustituto de leche materna (en ese caso se diluye con leche), o disminuidos nutricionalmente.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3. Cómo se usa -->
+    <section class="rf-sec rf-sec--humo" id="como-se-usa" aria-labelledby="rf-como">
+      <div class="rf-split">
+        <div>
+          <p class="eyebrow">¿Cómo se usa?</p>
+          <h2 id="rf-como">Un polvo que se adapta a cada caso</h2>
+          <ul class="rf-steps">
+            <li><b>Como papilla.</b> Mezclado con líquidos, a la densidad deseada.</li>
+            <li><b>Por sonda.</b> Diluido, por sonda nasogástrica o nasoesofágica.</li>
+            <li><b>Sobre el alimento.</b> Espolvoreado en la ración diaria.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="rf-h3">Modo de empleo</h3>
+          <p class="rf-small">A modo de sugerencia y sujeto a cambio según criterio profesional, se aconseja:</p>
+          <ul class="dosis">
+            <li><span>Perros pequeños y gatos</span><strong>1 cucharada de té por día</strong></li>
+            <li><span>Perros hasta 20 kg</span><strong>2 a 3 cucharadas de postre por día</strong></li>
+            <li><span>Perros grandes</span><strong>3 cucharadas soperas por día</strong></li>
+            <li><span>Perros gigantes</span><strong>4 cucharadas soperas por día</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Qué tiene -->
+    <section class="rf-sec" aria-labelledby="rf-que">
+      <div class="rf-split rf-split--center">
+        <figure class="rf-pack"><img src="assets/img/pack-recovery-forte.webp" alt="Pote de küme Recovery Forte, 250 g" width="337" height="413" loading="lazy"></figure>
+        <div>
+          <p class="eyebrow">¿Qué tiene?</p>
+          <h2 id="rf-que">Proteína de alto valor biológico</h2>
+          <div class="rf-nums">
+            <p><strong>55<small>%</small></strong><span>proteína bruta, como mínimo</span></p>
+            <p><strong>18<small>%</small></strong><span>grasa (extracto etéreo), como mínimo</span></p>
+          </div>
+          <p class="rf-small">Ingredientes principales:</p>
+          <ul class="rf-chips rf-chips--ingr">
+            <li>Huevo en polvo</li><li>Plasma bovino</li><li>Albúmina de huevo</li><li>Levadura de cerveza</li><li>Aceite de pescado</li><li>Aceite de coco</li>
+          </ul>
+          <details class="detail__ingr rf-ingr">
+            <summary>Análisis nutricional e ingredientes completos</summary>
+            <table class="analysis"><tbody>
+              <tr><th scope="row">Proteína bruta (mín.)</th><td>55%</td></tr>
+              <tr><th scope="row">Extracto etéreo (mín.)</th><td>18%</td></tr>
+              <tr><th scope="row">Fibra cruda (máx.)</th><td>2,5%</td></tr>
+              <tr><th scope="row">Minerales totales (máx.)</th><td>9%</td></tr>
+              <tr><th scope="row">Humedad (máx.)</th><td>10%</td></tr>
+              <tr><th scope="row">Calcio (mín. – máx.)</th><td>0,6 – 0,7%</td></tr>
+              <tr><th scope="row">Fósforo (mín. – máx.)</th><td>0,4 – 0,5%</td></tr>
+            </tbody></table>
+            <p>Huevo en polvo, plasma bovino, albúmina de huevo, levadura de cerveza (Saccharomyces cereviciae), aceite de pescado, aceite de coco, lisina, treonina, metionina, valina, isoleucina, arginina, ácido guanidinoacético, glucosa, pulpa de achicoria, hinojo, cúrcuma, espirulina, carbonato de calcio, vitamina A, D3, E, K3, B1, B2, B6, B12, biotina, ácido fólico, niacina, pantotenato de calcio, sulfato de cobre, sulfato ferroso, iodato de calcio, óxido de manganeso, selenito de sodio, óxido de zinc.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Quiénes lo formulan -->
+    <section class="rf-sec rf-sec--negro" aria-labelledby="rf-quien">
+      <div class="rf-split rf-split--center">
+        <div>
+          <p class="eyebrow">Quiénes lo formulan</p>
+          <h2 id="rf-quien">Formulado por veterinarios</h2>
+          <p class="rf-text">Recovery Forte lo formularon la Dra. Sandra Rivadulla y el Dr. Daniel Pampin, Médicos Veterinarios con más de 30 años de experiencia en nutrición.</p>
+          <a class="btn btn--ghost rf-btn--claro" href="sobre-kume.html">Conocer a küme</a>
+        </div>
+        <ul class="rf-vets">
+          <li><img src="assets/img/recovery/sandra-rivadulla.webp" alt="Dra. Sandra Rivadulla con küme Perros" width="800" height="800"><span>Dra. Sandra Rivadulla</span></li>
+          <li><img src="assets/img/recovery/daniel-pampin.webp" alt="Dr. Daniel Pampin con küme Gatos" width="800" height="800"><span>Dr. Daniel Pampin</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Testimonios (a completar) -->
+    <section class="rf-sec" aria-labelledby="rf-testi">
+      <p class="eyebrow">Lo que cuentan las familias</p>
+      <h2 id="rf-testi">Familias que lo usaron</h2>
+      <div class="rf-pendiente">
+        <p><b>A completar con küme.</b> Dos o tres testimonios reales de clientes que usaron Recovery Forte, con su nombre, el de su perro o gato y una foto, siempre con su permiso. Pueden salir de mensajes de WhatsApp o de las reseñas de Mercado Libre.</p>
+      </div>
+    </section>
+
+    <!-- 7. Preguntas frecuentes -->
+    <section class="rf-sec rf-sec--humo" aria-labelledby="rf-faq">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2 id="rf-faq">Lo que más nos consultan</h2>
+      <div class="rf-faq rf-pendiente rf-pendiente--suave">
+        <p class="rf-pendiente__tag">Respuestas tomadas del material de küme. A revisar por Sandra.</p>
+        <details><summary>¿Sirve para perros y para gatos?</summary><p>Sí. Recovery Forte es para perros y gatos en todas sus categorías.</p></details>
+        <details><summary>¿Cómo se le da?</summary><p>Se puede mezclar con el alimento o diluir en agua, para dar por sonda o como papilla. También se puede espolvorear seco sobre la ración diaria.</p></details>
+        <details><summary>¿Se puede usar en cachorros huérfanos?</summary><p>Sí. Sirve como sustituto de leche materna: en ese caso se diluye con leche.</p></details>
+        <details><summary>¿Cuánto hay que darle?</summary><p>Depende del tamaño del animal. La tabla de modo de empleo es una sugerencia: la cantidad la define su Médico Veterinario según cada caso.</p></details>
+        <details><summary>¿Reemplaza al alimento?</summary><p>Es un suplemento: refuerza la alimentación cuando hace falta un aporte extra de proteínas y energía. Ante cualquier duda, consulte con su Médico Veterinario.</p></details>
+      </div>
+    </section>
+
+    <!-- 8. Cierre -->
+    <section class="rf-cierre" aria-labelledby="rf-cierre">
+      <img src="assets/img/pack-recovery-forte.webp" alt="" width="337" height="413" loading="lazy">
+      <h2 id="rf-cierre">Recovery Forte</h2>
+      <p>Concentrado proteico en polvo para perros y gatos.</p>
+      <a class="btn btn--dark rf-btn" data-magnetic href="https://tienda.kume.com.ar/productos/suplemento-kume-recovery-forte-para-perros-y-gatos-x-250g/" target="_blank" rel="noopener">Comprar en la tienda online</a>
+      <p class="rf-claim">küme. El primer alimento holístico de Latinoamérica, orgullosamente argentino.</p>
+      <p class="rf-small">Ante cualquier duda, consulte con su Médico Veterinario.</p>
+    </section>
+
+  </main>
+
+  <!-- Barra de compra fija en el celular -->
+  <div class="rf-bar" aria-hidden="true">
+    <span>Recovery Forte · 250 g</span>
+    <a class="btn btn--dark btn--small" href="https://tienda.kume.com.ar/productos/suplemento-kume-recovery-forte-para-perros-y-gatos-x-250g/" target="_blank" rel="noopener" tabindex="-1">Comprar</a>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer__cols">
+      <div>
+        <img class="site-footer__logo" src="assets/img/logo-bold-blanco.svg" alt="küme, alimento holístico" width="250" height="86" loading="lazy">
+        <p class="site-footer__slogan">La elección de los que eligen</p>
+      </div>
+      <address>
+        <a href="mailto:info@kume.com.ar">info@kume.com.ar</a><br>
+        Desde el interior del país<br>
+        <a href="tel:+5491144462185">+011 15 4446 2185</a><br>
+        Desde el exterior<br>
+        <a href="tel:+5491144462185">+54 9 11 4446 2185</a>
+      </address>
+      <ul class="site-footer__social">
+        <li><a href="https://www.instagram.com/kume.alimento/" target="_blank" rel="noopener"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>Instagram</span></a></li>
+        <li><a href="https://www.facebook.com/kume.alimento" target="_blank" rel="noopener"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span>Facebook</span></a></li>
+        <li><a href="https://www.tiktok.com/@kume.alimento" target="_blank" rel="noopener"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>TikTok</span></a></li>
+        <li><a href="https://www.youtube.com/@kume.alimento" target="_blank" rel="noopener"><svg class="soc-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>YouTube</span></a></li>
+      </ul>
+    </div>
+    <p class="site-footer__legal">Consulte siempre con su Médico Veterinario. © 2026 küme Alimento.</p>
+  </footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    (function () {
+      var v = document.getElementById('rf-video'), b = document.querySelector('.rf-sound');
+      if (v && b) b.addEventListener('click', function () {
+        v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play(); }
+        b.textContent = v.muted ? 'Activar sonido' : 'Silenciar';
+        b.setAttribute('aria-pressed', String(!v.muted));
+      });
+      var bar = document.querySelector('.rf-bar'), hero = document.querySelector('.rf-cta'), end = document.querySelector('.rf-cierre');
+      if (bar && hero && 'IntersectionObserver' in window) {
+        var heroVis = true, endVis = false;
+        var upd = function () { bar.classList.toggle('is-on', !heroVis && !endVis); };
+        new IntersectionObserver(function (e) { heroVis = e[0].isIntersecting; upd(); }).observe(hero);
+        new IntersectionObserver(function (e) { endVis = e[0].isIntersecting; upd(); }).observe(end);
+      }
+    })();
+  </script>
+</body>
+</html>
