@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>küme · Demo de fichas de mascotas</title>
+<meta name="claude:search" content="Demo navegable del registro de mascotas de küme: cuenta con ingreso por correo, ficha de cada perro o gato con foto encuadrable, QR, DNI y pasaporte de fantasía, modo Me perdí, activación de medallas y panel de administración. Los datos son de prueba y no se guardan.">
+<link rel="stylesheet" href="assets/estilo.css">
+<style>
+@font-face { font-family: kFirma; src: url(assets/fonts/dancing-script-700.woff2) format('woff2'); font-weight: 700; }
+:root { --letra: kHelv, Helvetica, "Helvetica Neue", Arial, sans-serif; color-scheme: light; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.demo-cinta { background: #231F20; color: #fff; font-size: 13px; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; text-align: center; }
+.demo-cinta b { color: #8FD400; }
+.demo-cinta nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.demo-cinta button { font: inherit; font-size: 12.5px; background: #3a3536; color: #fff; border: 0; padding: 5px 10px; cursor: pointer; }
+.demo-cinta button:hover, .demo-cinta button[aria-current=true] { background: #ED6E00; }
+.nota-demo { background: #FFF4E0; border-left: 5px solid #ED6E00; padding: 10px 14px; font-size: 14px; margin: 0 0 18px; }
+.correo { background: #fff; border: 1px solid var(--linea); box-shadow: 0 6px 24px rgba(0,0,0,.08); margin: 0 0 20px; }
+.correo .cab { background: #F1F1EF; padding: 10px 16px; font-size: 13px; color: var(--gris); border-bottom: 1px solid var(--linea); }
+.correo .cuerpo { padding: 18px 22px; }
+.correo .marca-mail { font-weight: 700; font-size: 28px; color: #ED6E00; letter-spacing: -1px; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #231F20; color: #fff; padding: 12px 18px; font-size: 14px; max-width: 90vw; z-index: 9; }
+.celu { max-width: 420px; margin: 0 auto; border: 10px solid #231F20; border-radius: 26px; overflow: hidden; background: var(--fondo); }
+.celu-cab { background: #231F20; color: #ccc; font-size: 12px; text-align: center; padding: 2px 0 8px; }
+.celu main { padding: 20px 14px 30px; }
+</style>
+</head>
+<body>
+<div class="demo-cinta" role="region" aria-label="Demo">
+  <span><b>Demo</b> · Datos de prueba: nada se guarda ni se envía.</span>
+  <nav id="atajos">
+    <button data-ir="inicio">1. Portada</button>
+    <button data-ir="panel">2. Mis mascotas</button>
+    <button data-ir="medalla">3. Escanear una medalla</button>
+    <button data-ir="admin">4. Panel de Sandra</button>
+  </nav>
+</div>
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="küme, inicio">küme</a>
+  <nav id="menu"></nav>
+</header>
+<main id="vista" class="angosto"><p>Cargando…</p></main>
+<footer class="pie">
+  <p class="claim">El primer alimento holístico de Latinoamérica, orgullosamente argentino.</p>
+  <p>kume.com.ar · Política de privacidad</p>
+</footer>
+<div id="hojas-script"></div>
+<script src="assets/qrcode.js"></script>
+<script src="assets/arte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

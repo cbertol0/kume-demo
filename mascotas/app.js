@@ -1,0 +1,430 @@
+{
+// ---------- datos de prueba (viven solo en esta pestaña) ----------
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const S = {
+  usuario: null,
+  mascotas: [
+    { id: 1, codigo: 'yfyxhg3', nombre: 'Goyo', apellido: 'El Teckel de Pelo Duro', especie: 'perro', sexo: 'macho', nac: '2021-05-14', foto: 'assets/goyo.jpg', peso: '8,2', forma: 'salchicha con pelos y chalequito', actividades: 'Subirse a la mesada, vigilar los cuervos negros, dormir panza arriba y pedir küme', leGusta: 'Los paseos largos', noLeGusta: 'La aspiradora', plato: 'küme perros', perdido: false, mensaje: 'Es amigable pero se asusta con las motos.' },
+    { id: 2, codigo: 'yqzc22k', nombre: 'Luna', apellido: 'Reina del Sillón', especie: 'gato', sexo: 'hembra', nac: '2022-08-20', foto: 'assets/luna.jpg', peso: '4,3', forma: 'pan lactal cuando duerme', actividades: 'Dormir 18 horas, tirar cosas de la mesa, mirar por la ventana y pedir küme', leGusta: 'El sol de la tarde', noLeGusta: 'Los lunes', plato: 'küme gatos', perdido: false, mensaje: '' },
+  ],
+  medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
+  lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
+  avisos: 0, sigId: 3, correo: null, editar: null, ver: null, medallaEscaneada: null, pendiente: null, docTipo: 'dni', docId: 1,
+};
+const CLIENTES = [ // ejemplo para el panel de Sandra
+  ['10/12/2026', 'Mariana', 'mariana@ejemplo.com', 'CABA', 1, 0, 'Sí'],
+  ['09/12/2026', 'Jorge', 'jorge@ejemplo.com', 'Rosario', 2, 1, 'Sí'],
+  ['07/12/2026', 'Lucía', 'lucia@ejemplo.com', 'CABA', 0, 2, 'No'],
+  ['05/12/2026', 'Pedro', 'pedro@ejemplo.com', 'Córdoba', 1, 0, 'Sí'],
+  ['02/12/2026', 'Sofía', 'sofia@ejemplo.com', 'La Plata', 1, 1, 'Sí'],
+];
+const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
+const nuevoCodigo = (n, may) => { let c = ''; for (let i = 0; i < n; i++) c += ABC[Math.floor(Math.random() * ABC.length)]; return may ? c.toUpperCase().replace(/[^A-Z0-9]/g, 'X') : c; };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ir = v => { if (location.hash === '#' + v) render(); else location.hash = v; };
+const mascota = id => S.mascotas.find(m => m.id === id);
+const qrTexto = c => 'HTTPS://KUME.COM.AR/M/' + c.toUpperCase();
+function edad(f) {
+  if (!f) return '';
+  const a = new Date(f + 'T12:00'), h = new Date();
+  let m = (h.getFullYear() - a.getFullYear()) * 12 + h.getMonth() - a.getMonth();
+  if (h.getDate() < a.getDate()) m--;
+  return m >= 12 ? Math.floor(m / 12) + (m < 24 ? ' año' : ' años') : m >= 1 ? m + (m === 1 ? ' mes' : ' meses') : 'Recién llegado';
+}
+const especieTxt = m => m.especie === 'gato' ? (m.sexo === 'hembra' ? 'Gata' : 'Gato') : (m.sexo === 'hembra' ? 'Perra' : 'Perro');
+function qrSVG(texto) {
+  const q = qrcode(0, 'Q'); q.addData(texto, /^[0-9A-Z $%*+\-.\/:]*$/.test(texto) ? 'Alphanumeric' : 'Byte'); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 2} ${y + 2}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#231F20"/></svg>`;
+}
+function bajar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+let toastT;
+function aviso(t) { let e = $('.toast'); if (!e) { e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 4200); }
+let flash = null;
+const flashHTML = () => { const f = flash; flash = null; return f ? `<p class="aviso ${f[0]}" role="status">${esc(f[1])}</p>` : ''; };
+
+function menu() {
+  $('#menu').innerHTML = S.usuario ? `<a href="#panel">Mis mascotas</a><a href="#cuenta">Mi cuenta</a>` : `<a href="#inicio">Ingresar</a>`;
+  const v = (location.hash || '#inicio').slice(1);
+  document.querySelectorAll('#atajos button').forEach(b => b.setAttribute('aria-current', String(b.dataset.ir === v)));
+}
+
+// ---------- vistas ----------
+const V = {};
+
+V.inicio = () => `
+  <section class="hero">
+    <p class="volanta">Para perros y gatos</p>
+    <h1>La ficha de su mascota, con su propio QR</h1>
+    <p class="bajada">Cargue a su perro o gato una sola vez y obtenga su QR, su DNI küme y su pasaporte. Si algún día se pierde, quien lo encuentre escanea el QR y le avisa a usted, sin ver sus datos.</p>
+    <p class="chico">¿Tiene la medalla küme? Escanéela con la cámara del celular para activarla.</p>
+  </section>
+  ${flashHTML()}
+  <form class="tarjeta" id="f-ingreso">
+    <h2>Ingresar o crear su cuenta</h2>
+    <p class="chico">No hace falta contraseña: le enviamos un enlace a su correo.</p>
+    <label for="email">Su correo electrónico</label>
+    <input id="email" type="email" required placeholder="nombre@correo.com" value="sandra@ejemplo.com">
+    <button class="boton" type="submit">Enviarme el enlace</button>
+  </form>
+  <p class="centrado chico">O, para ir directo: <button type="button" class="link" id="atajo-cuenta">entrar con la cuenta de prueba (Goyo y Luna)</button></p>
+  <section class="pasos">
+    <div><b>1</b><p>Cree la ficha con la foto y lo que lo hace único.</p></div>
+    <div><b>2</b><p>Lleve el QR en el collar: en la medalla küme o impreso.</p></div>
+    <div><b>3</b><p>Si se pierde, active «Me perdí» y quien lo encuentre le avisa.</p></div>
+  </section>`;
+V.inicio.listo = () => {
+  $('#f-ingreso').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#email').value.trim().toLowerCase();
+    S.correo = { para: email, asunto: 'Su cuenta de küme', titulo: 'Le damos la bienvenida a küme', texto: ['Para crear su cuenta y cargar la ficha de su mascota, toque el botón.'], boton: 'Ingresar', accion: 'bienvenida', nota: 'El enlace vale por 30 minutos y se usa una sola vez. Si usted no lo pidió, ignore este correo: no pasa nada.' };
+    S.emailNuevo = email;
+    ir('correo');
+  });
+  $('#atajo-cuenta').addEventListener('click', () => { S.usuario = { email: 'marta@ejemplo.com', nombre: 'Marta', localidad: 'CABA', novedades: true }; ir('panel'); });
+};
+
+V.correo = () => {
+  const c = S.correo; if (!c) return V.inicio();
+  return `<p class="nota-demo">Así le llega el correo a la persona. En el sitio real se envía de verdad desde no-responder@kume.com.ar.</p>
+  <div class="correo">
+    <div class="cab"><b>De:</b> küme &lt;no-responder@kume.com.ar&gt;<br><b>Para:</b> ${esc(c.para)}<br><b>Asunto:</b> ${esc(c.asunto)}</div>
+    <div class="cuerpo">
+      <div class="marca-mail">küme</div>
+      <h2>${esc(c.titulo)}</h2>
+      ${c.texto.map(t => `<p style="white-space:pre-line">${esc(t)}</p>`).join('')}
+      ${c.boton ? `<button class="boton" id="btn-correo" type="button" style="width:auto">${esc(c.boton)}</button>` : ''}
+      <p class="chico">${esc(c.nota || '')}</p>
+      <p class="chico" style="border-top:1px solid #EBEDED;padding-top:10px">El primer alimento holístico de Latinoamérica, orgullosamente argentino.</p>
+    </div>
+  </div>
+  ${c.volver ? `<p class="centrado"><button class="boton secundario" id="btn-volver" type="button">${esc(c.volver[0])}</button></p>` : ''}`;
+};
+V.correo.listo = () => {
+  const b = $('#btn-correo'), c = S.correo;
+  if (b) b.addEventListener('click', () => { if (c.accion === 'wa') aviso('En el celular abre WhatsApp con el número que dejó quien lo encontró.'); else ir(c.accion); });
+  const v = $('#btn-volver'); if (v) v.addEventListener('click', () => ir(c.volver[1]));
+};
+
+V.bienvenida = () => `
+  <form class="tarjeta" id="f-bien">
+    <h1>Le damos la bienvenida</h1>
+    <p class="chico">Ingresó con <b>${esc(S.emailNuevo || 'sandra@ejemplo.com')}</b>. Faltan dos datos y empezamos.</p>
+    <label for="nombre">Su nombre</label><input id="nombre" required maxlength="80" value="Sandra">
+    <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" value="CABA">
+    <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la política de privacidad.</span></label>
+    <label class="check"><input type="checkbox" id="novedades" checked> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
+    <button class="boton" type="submit">Crear mi cuenta</button>
+  </form>`;
+V.bienvenida.listo = () => $('#f-bien').addEventListener('submit', e => {
+  e.preventDefault();
+  S.usuario = { email: S.emailNuevo || 'sandra@ejemplo.com', nombre: $('#nombre').value.trim() || 'Sandra', localidad: $('#localidad').value.trim(), novedades: $('#novedades').checked, nueva: true };
+  if (S.pendiente) { ir('activar'); return; }
+  flash = ['ok', '¡Listo! Ya puede cargar a su primera mascota (o ver a Goyo y Luna, que dejamos de ejemplo).'];
+  ir('panel');
+});
+
+function requiereCuenta() { if (!S.usuario) { S.usuario = { email: 'marta@ejemplo.com', nombre: 'Marta', localidad: 'CABA', novedades: true }; } }
+
+V.panel = () => {
+  requiereCuenta();
+  const tarjetas = S.mascotas.map(m => {
+    const meds = S.medallas.filter(x => x.mascota === m.id).map(x => x.codigo);
+    return `<article class="ficha-mini ${m.perdido ? 'perdida' : ''}">
+      <img src="${esc(m.foto || 'assets/sin-foto.svg')}" alt="" class="foto">
+      <div class="datos">
+        <h2>${esc(m.nombre)}</h2>
+        <p class="chico">${especieTxt(m)}${m.nac ? ' · ' + edad(m.nac) : ''}</p>
+        ${m.perdido ? '<p class="etiqueta-perdido">Me perdí: activo</p>' : ''}
+        ${meds.length ? `<p class="chico">Medalla küme: <b>${meds.join(', ')}</b></p>` : ''}
+        <div class="acciones"><a href="#" data-ficha="${m.id}">Ver ficha</a><a href="#" data-editar="${m.id}">Editar</a></div>
+        <div class="documentos">
+          <button class="boton secundario" data-doc="dni" data-id="${m.id}">DNI küme</button>
+          <button class="boton secundario" data-doc="pasaporte" data-id="${m.id}">Pasaporte küme</button>
+        </div>
+      </div>
+      <div class="qr-caja"><div class="qr">${qrSVG(qrTexto(m.codigo))}</div>
+        <div class="qr-botones"><span class="chico">QR para la medalla o el collar.</span><button type="button" class="link" data-bajarqr>Bajar QR (SVG)</button></div></div>
+      <div class="perdido-form">${m.perdido
+        ? `<button class="boton secundario" data-perdido="${m.id}">Ya apareció</button>`
+        : `<button class="boton alerta" data-perdido="${m.id}">Se perdió: activar «Me perdí»</button>`}</div>
+    </article>`;
+  }).join('');
+  return `${flashHTML()}
+  <div class="titulo-fila"><h1>Hola, ${esc(S.usuario.nombre)}</h1><button class="boton" id="agregar" style="width:auto;margin:0">+ Agregar mascota</button></div>
+  <div class="grilla">${tarjetas || '<p>Todavía no cargó ninguna mascota.</p>'}</div>
+  <form class="tarjeta vincular" id="f-vincular">
+    <h2>¿Tiene una medalla küme?</h2>
+    <p class="chico">Escanéela con la cámara del celular o escriba el código que tiene impreso al lado del QR. Para probar: <b>A68W2J</b>.</p>
+    <div class="fila-input"><label class="sr" for="cod">Código de la medalla</label>
+      <input id="cod" maxlength="12" autocomplete="off" placeholder="K7M2QX"><button class="boton" type="submit">Activar</button></div>
+  </form>`;
+};
+V.panel.ancho = true;
+V.panel.listo = () => {
+  $('#agregar').addEventListener('click', () => { if (S.mascotas.length >= 10) return aviso('Hasta 10 mascotas por cuenta.'); S.editar = null; ir('mascota'); });
+  document.querySelectorAll('[data-ficha]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); S.ver = +a.dataset.ficha; ir('ficha'); }));
+  document.querySelectorAll('[data-editar]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); S.editar = +a.dataset.editar; ir('mascota'); }));
+  document.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', () => { S.docTipo = b.dataset.doc; S.docId = +b.dataset.id; ir('documento'); }));
+  document.querySelectorAll('[data-bajarqr]').forEach(b => b.addEventListener('click', () => {
+    const m = mascota(+b.closest('article').querySelector('[data-ficha]').dataset.ficha);
+    bajar(new Blob([qrSVG(qrTexto(m.codigo))], { type: 'image/svg+xml' }), 'QR ' + m.nombre + ' kume.svg');
+  }));
+  document.querySelectorAll('[data-perdido]').forEach(b => b.addEventListener('click', () => {
+    const m = mascota(+b.dataset.perdido); m.perdido = !m.perdido;
+    flash = ['ok', m.perdido ? `Activamos «Me perdí» para ${m.nombre}. Quien escanee su QR va a ver el aviso. Pruebe «Ver ficha».` : `Qué alegría. Desactivamos «Me perdí» para ${m.nombre}.`];
+    render();
+  }));
+  $('#f-vincular').addEventListener('submit', e => { e.preventDefault(); S.medallaEscaneada = $('#cod').value.trim().toUpperCase(); ir('activar'); });
+};
+
+// ---------- alta y edición con encuadre de foto ----------
+let recorte = null;
+V.mascota = () => {
+  requiereCuenta();
+  const m = S.editar ? mascota(S.editar) : { nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
+  const ch = (a, b) => a === b ? 'checked' : '';
+  return `<form class="tarjeta" id="f-mascota">
+    <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : 'Nueva mascota'}</h1>
+    <fieldset class="opciones"><legend>Es un…</legend>
+      <label><input type="radio" name="especie" value="perro" required ${ch(m.especie, 'perro')}> Perro</label>
+      <label><input type="radio" name="especie" value="gato" ${ch(m.especie, 'gato')}> Gato</label></fieldset>
+    <div class="dos">
+      <div><label for="m-nombre">Nombre</label><input id="m-nombre" required maxlength="40" value="${esc(m.nombre)}"></div>
+      <div><label for="m-apellido">Apellido <span class="opc">(el de la familia, optativo)</span></label><input id="m-apellido" maxlength="40" value="${esc(m.apellido)}"></div>
+    </div>
+    <div class="dos">
+      <div><label for="m-nac">Fecha de nacimiento <span class="opc">(aproximada sirve)</span></label><input id="m-nac" type="date" max="${hoyISO()}" value="${esc(m.nac)}"></div>
+      <fieldset class="opciones"><legend>Sexo <span class="opc">(optativo)</span></legend>
+        <label><input type="radio" name="sexo" value="macho" ${ch(m.sexo, 'macho')}> Macho</label>
+        <label><input type="radio" name="sexo" value="hembra" ${ch(m.sexo, 'hembra')}> Hembra</label></fieldset>
+    </div>
+    <label for="m-foto">Foto <span class="opc">${m.foto ? '(subir otra la reemplaza)' : '(de frente y con buena luz sale mejor)'}</span></label>
+    ${m.foto ? `<img class="foto-previa" src="${esc(m.foto)}" alt="">` : ''}
+    <input id="m-foto" type="file" accept="image/jpeg,image/png,image/webp">
+    <div id="recorte" class="recorte" hidden>
+      <p class="chico">Acomode la foto: arrástrela para moverla y use la barra (o los dedos) para acercar. Así va a salir en la ficha, el DNI y el pasaporte.</p>
+      <canvas aria-label="Vista previa del encuadre"></canvas>
+      <label class="zoom"><span>Alejar</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Acercar o alejar"><span>Acercar</span></label>
+    </div>
+    <div class="dos">
+      <div><label for="m-peso">Peso en kg <span class="opc">(optativo)</span></label><input id="m-peso" inputmode="decimal" maxlength="5" placeholder="8,2" value="${esc(m.peso)}"></div>
+      <div><label for="m-forma">Tiene forma de… <span class="opc">(para el DNI)</span></label><input id="m-forma" maxlength="80" placeholder="salchicha con pelos y chalequito" value="${esc(m.forma)}"></div>
+    </div>
+    <label for="m-act">Actividades diarias</label><input id="m-act" maxlength="160" placeholder="Dormir, esperar y volver a dormir" value="${esc(m.actividades)}">
+    <label for="m-gusta">Le gusta</label><input id="m-gusta" maxlength="160" value="${esc(m.leGusta)}">
+    <label for="m-nogusta">No le gusta</label><input id="m-nogusta" maxlength="160" value="${esc(m.noLeGusta)}">
+    <label for="m-plato">Plato favorito</label><input id="m-plato" maxlength="160" value="${esc(m.plato)}">
+    <h2 class="seccion">Si se pierde</h2>
+    <label for="m-msj">Mensaje para quien lo encuentre <span class="opc">(se muestra solo con «Me perdí» activo)</span></label>
+    <textarea id="m-msj" maxlength="300" rows="3" placeholder="Es miedoso: acérquese despacio y háblele bajito.">${esc(m.mensaje)}</textarea>
+    <p class="chico">No ponga su dirección ni su teléfono: quien lo encuentre le escribe por el botón «Avisar a mi familia» y a usted le llega por correo.</p>
+    <button class="boton" type="submit">Guardar</button>
+  </form>`;
+};
+V.mascota.listo = () => {
+  recorte = null;
+  const input = $('#m-foto'), caja = $('#recorte'), lienzo = caja.querySelector('canvas'), g = lienzo.getContext('2d'), zoom = caja.querySelector('input[type=range]');
+  let img = null, escMin = 1, esc2 = 1, ox = 0, oy = 0, L = 300;
+  const medir = () => { L = Math.min(caja.clientWidth || 300, 340); const d = devicePixelRatio || 1; lienzo.style.width = lienzo.style.height = L + 'px'; lienzo.width = lienzo.height = Math.round(L * d); g.setTransform(d, 0, 0, d, 0, 0); };
+  const dibujar = () => {
+    if (!img) return;
+    ox = Math.min(0, Math.max(L - img.width * esc2, ox)); oy = Math.min(0, Math.max(L - img.height * esc2, oy));
+    g.clearRect(0, 0, L, L); g.drawImage(img, ox, oy, img.width * esc2, img.height * esc2);
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath();
+    [1, 2].forEach(k => { g.moveTo(L * k / 3, 0); g.lineTo(L * k / 3, L); g.moveTo(0, L * k / 3); g.lineTo(L, L * k / 3); }); g.stroke(); g.setLineDash([]);
+    recorte = () => { const c = document.createElement('canvas'); c.width = c.height = 900; const k = 900 / L, cg = c.getContext('2d'); cg.fillStyle = '#fff'; cg.fillRect(0, 0, 900, 900); cg.drawImage(img, ox * k, oy * k, img.width * esc2 * k, img.height * esc2 * k); return c.toDataURL('image/jpeg', 0.88); };
+  };
+  const zoomA = (n, cx = L / 2, cy = L / 2) => { n = Math.max(escMin, Math.min(escMin * 4, n)); ox = cx - (cx - ox) * n / esc2; oy = cy - (cy - oy) * n / esc2; esc2 = n; zoom.value = String(esc2 / escMin); dibujar(); };
+  input.addEventListener('change', () => {
+    const f = input.files[0]; if (!f) return;
+    const i = new Image(); i.onload = () => { img = i; caja.hidden = false; medir(); escMin = Math.max(L / i.width, L / i.height); esc2 = escMin; ox = (L - i.width * esc2) / 2; oy = (L - i.height * esc2) / 2; zoom.value = '1'; dibujar(); };
+    i.src = URL.createObjectURL(f);
+  });
+  zoom.addEventListener('input', () => zoomA(escMin * parseFloat(zoom.value)));
+  lienzo.addEventListener('wheel', e => { if (!img) return; e.preventDefault(); const r = lienzo.getBoundingClientRect(); zoomA(esc2 * (e.deltaY < 0 ? 1.08 : 0.93), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const P = {}; let ult = null, d0 = 0, e0 = 1;
+  lienzo.addEventListener('pointerdown', e => { lienzo.setPointerCapture(e.pointerId); P[e.pointerId] = [e.clientX, e.clientY]; ult = null; d0 = 0; });
+  lienzo.addEventListener('pointermove', e => {
+    if (!img || !P[e.pointerId]) return; P[e.pointerId] = [e.clientX, e.clientY]; const ps = Object.values(P);
+    if (ps.length === 2) { const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]); if (!d0) { d0 = d; e0 = esc2; return; } const r = lienzo.getBoundingClientRect(); zoomA(e0 * d / d0, (ps[0][0] + ps[1][0]) / 2 - r.left, (ps[0][1] + ps[1][1]) / 2 - r.top); return; }
+    if (ult) { ox += e.clientX - ult[0]; oy += e.clientY - ult[1]; dibujar(); } ult = [e.clientX, e.clientY];
+  });
+  const soltar = e => { delete P[e.pointerId]; ult = null; d0 = 0; };
+  lienzo.addEventListener('pointerup', soltar); lienzo.addEventListener('pointercancel', soltar);
+
+  $('#f-mascota').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = s => $(s).value.trim(), radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
+    const datos = { nombre: val('#m-nombre'), apellido: val('#m-apellido'), especie: radio('especie'), sexo: radio('sexo'), nac: val('#m-nac'), peso: val('#m-peso').replace('.', ','), forma: val('#m-forma'), actividades: val('#m-act'), leGusta: val('#m-gusta'), noLeGusta: val('#m-nogusta'), plato: val('#m-plato'), mensaje: val('#m-msj') };
+    if (recorte) datos.foto = recorte();
+    let m;
+    if (S.editar) { m = Object.assign(mascota(S.editar), datos); flash = ['ok', `Guardamos los cambios de ${m.nombre}.`]; }
+    else {
+      m = Object.assign({ id: S.sigId++, codigo: nuevoCodigo(7), perdido: false, foto: null }, datos); S.mascotas.push(m);
+      const med = S.pendiente && S.medallas.find(x => x.codigo === S.pendiente && !x.mascota);
+      if (med) { med.mascota = m.id; flash = ['ok', `¡${m.nombre} ya tiene su ficha y la medalla ${med.codigo} quedó activada!`]; S.pendiente = null; }
+      else flash = ['ok', `¡${m.nombre} ya tiene su ficha! Abajo están su QR, su DNI y su pasaporte.`];
+    }
+    ir('panel');
+  });
+};
+
+// ---------- ficha pública (lo que ve quien escanea el QR) ----------
+V.ficha = () => {
+  const m = mascota(S.ver) || S.mascotas[0]; if (!m) return '<p>No hay mascotas.</p>';
+  const campos = [['Actividades diarias', m.actividades], ['Le gusta', m.leGusta], ['No le gusta', m.noLeGusta], ['Plato favorito', m.plato]].filter(c => c[1]);
+  return `<p class="nota-demo">Esto es lo que ve quien escanea el QR de ${esc(m.nombre)} con su celular. ${m.perdido ? '' : 'Para ver el aviso de perdido, active «Me perdí» desde «Mis mascotas».'}</p>
+  <div class="celu"><div class="celu-cab">kume.com.ar/M/${esc(m.codigo.toUpperCase())}</div><main>
+  ${m.perdido ? `<div class="banda-perdido" role="alert"><b>Me perdí</b><span>Mi familia me está buscando. Si me encontró, avísele con el botón de abajo.</span></div>` : ''}
+  <article class="ficha"><img class="ficha-foto" src="${esc(m.foto || 'assets/sin-foto.svg')}" alt="Foto de ${esc(m.nombre)}">
+    <h1>Hola, soy ${esc(m.nombre)}${m.apellido ? ` <span class="apellido">${esc(m.apellido)}</span>` : ''}</h1>
+    <p class="ficha-sub">${especieTxt(m)}${m.nac ? ' · ' + edad(m.nac) : ''}</p>
+    ${m.perdido && m.mensaje ? `<p class="mensaje-perdido">${esc(m.mensaje)}</p>` : ''}
+    ${campos.length ? `<dl class="campos">${campos.map(c => `<dt>${c[0]}</dt><dd>${esc(c[1])}</dd>`).join('')}</dl>` : ''}
+  </article>
+  <form class="tarjeta avisar" id="f-avisar">
+    <h2>¿Me encontró? Avise a mi familia</h2>
+    <p class="chico">Le llega por correo a mi familia. Sus datos no se publican en ningún lado.</p>
+    <label for="a-nombre">Su nombre</label><input id="a-nombre" maxlength="80" value="Ana">
+    <label for="a-tel">Su teléfono o WhatsApp</label><input id="a-tel" type="tel" required maxlength="40" value="11 5555-1234">
+    <label for="a-msj">¿Dónde está o dónde lo vio?</label><textarea id="a-msj" rows="3" maxlength="600">Está conmigo, en la plaza de Paraguay y Gallo.</textarea>
+    <button class="boton ${m.perdido ? 'alerta' : ''}" type="submit">Avisar a mi familia</button>
+  </form>
+  <p class="ficha-pie">Ficha creada con küme. Haga la de su mascota.</p></main></div>`;
+};
+V.ficha.listo = () => $('#f-avisar').addEventListener('submit', e => {
+  e.preventDefault(); const m = mascota(S.ver) || S.mascotas[0]; S.avisos++;
+  S.correo = { para: S.usuario ? S.usuario.email : 'marta@ejemplo.com', asunto: `Aviso por ${m.nombre}: alguien escaneó su medalla`, titulo: `Hay novedades de ${m.nombre}`,
+    texto: [`Alguien escaneó la medalla de ${m.nombre} y le dejó este aviso:`, `Nombre: ${$('#a-nombre').value || 'no lo dejó'}\nTeléfono: ${$('#a-tel').value}\nMensaje: ${$('#a-msj').value}`, `Le recomendamos comunicarse cuanto antes. Si ${m.nombre} ya está con usted, recuerde desactivar «Me perdí» en su cuenta.`],
+    boton: 'Escribirle por WhatsApp', accion: 'wa', nota: 'Por seguridad, si van a encontrarse, háganlo en un lugar público.', volver: ['Volver a mis mascotas', 'panel'] };
+  aviso('Listo: a quien lo encontró le aparece «¡Gracias! Ya le avisamos a mi familia».');
+  ir('correo');
+});
+
+// ---------- medallas ----------
+V.medalla = () => {
+  const libre = S.medallas.find(x => !x.mascota);
+  if (!libre) return `<div class="tarjeta centrado"><h1>No quedan medallas de prueba sin activar</h1><p>Cree un lote nuevo desde el panel de Sandra.</p></div>`;
+  S.medallaEscaneada = libre.codigo;
+  return `<p class="nota-demo">Simula que alguien recibió la medalla con su compra y la escanea por primera vez (medalla ${libre.codigo}, del lote de prueba de Via 3D Funes).</p>
+  <div class="celu"><div class="celu-cab">kume.com.ar/M/${libre.codigo}</div><main>
+  <div class="tarjeta centrado">
+    <p class="volanta">Medalla küme · ${libre.codigo}</p>
+    <h1>Esta medalla todavía no está activada</h1>
+    <p>Si es suya, actívela: elige a qué mascota corresponde y desde ese momento, quien la escanee va a ver su ficha.</p>
+    <button class="boton" id="activar" type="button">Activar mi medalla</button>
+    <p class="chico">Si encontró a un perro o gato con esta medalla, todavía no tiene una ficha cargada. Una veterinaria cercana puede ayudarle a buscar a su familia.</p>
+  </div></main></div>`;
+};
+V.medalla.listo = () => { const b = $('#activar'); if (b) b.addEventListener('click', () => { if (!S.usuario) { S.pendiente = S.medallaEscaneada; flash = ['ok', `Para activar la medalla ${S.pendiente}, ingrese con su correo. Si no tiene cuenta, se crea en el momento.`]; ir('inicio'); } else ir('activar'); }); };
+
+V.activar = () => {
+  requiereCuenta();
+  const cod = S.pendiente || S.medallaEscaneada, med = S.medallas.find(x => x.codigo === cod);
+  if (!med) { flash = ['error', `No encontramos la medalla ${cod}. Revise el código impreso al lado del QR.`]; setTimeout(() => ir('panel')); return ''; }
+  if (med.mascota) { flash = ['ok', `Esta medalla ya está activada para ${mascota(med.mascota)?.nombre || 'otra mascota'}.`]; setTimeout(() => ir('panel')); return ''; }
+  S.pendiente = cod;
+  return `<form class="tarjeta" id="f-activar">
+    <p class="volanta">Medalla küme · ${esc(cod)}</p>
+    <h1>¿De quién es esta medalla?</h1>
+    <fieldset class="opciones lista"><legend class="sr">Elija la mascota</legend>
+      ${S.mascotas.map((m, i) => `<label><input type="radio" name="cual" value="${m.id}" ${i ? '' : 'checked'}> ${esc(m.nombre)}</label>`).join('')}
+      <label><input type="radio" name="cual" value="nueva" ${S.mascotas.length ? '' : 'checked'}> Es de una mascota que todavía no cargué</label>
+    </fieldset>
+    <button class="boton" type="submit">Activar la medalla</button>
+  </form>`;
+};
+V.activar.listo = () => { const f = $('#f-activar'); if (f) f.addEventListener('submit', e => {
+  e.preventDefault(); const v = document.querySelector('input[name=cual]:checked').value;
+  if (v === 'nueva') { S.editar = null; ir('mascota'); return; }
+  const med = S.medallas.find(x => x.codigo === S.pendiente), m = mascota(+v); med.mascota = m.id;
+  flash = ['ok', `¡Listo! La medalla ${med.codigo} ya muestra la ficha de ${m.nombre}.`]; S.pendiente = null; ir('panel');
+}); };
+
+// ---------- DNI y pasaporte (el mismo dibujo que el sitio real) ----------
+V.documento = () => {
+  const m = mascota(S.docId) || S.mascotas[0]; if (!m) return '';
+  const dni = S.docTipo === 'dni', titulo = (dni ? 'DNI küme de ' : 'Pasaporte küme de ') + m.nombre;
+  const [a, mm, d] = (m.nac || '').split('-');
+  window.DOC = { tipo: S.docTipo, nombre: m.nombre, apellido: m.apellido || '', especie: m.especie || 'perro', especieTxt: especieTxt(m),
+    sexo: m.sexo ? (m.sexo === 'hembra' ? 'Hembra' : 'Macho') : '', nacimiento: m.nac ? `${d}/${mm}/${a}` : '', nacimientoLargo: m.nac ? `${+d} de ${MESES[+mm - 1]} de ${a}` : '', anio: a || '',
+    peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
+    codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
+  return `<div class="titulo-fila"><h1>${esc(titulo)}</h1><a href="#panel">Volver a mis mascotas</a></div>
+  <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'La tapa y las páginas de datos y de sellos (88 × 125 mm cada página), en una hoja A4 apaisada. Los sellos y sus fechas son distintos para cada mascota.'}</p>
+  <div class="botones">
+    <button type="button" class="boton" id="imprimir">Imprimir</button>
+    <button type="button" class="boton secundario" id="bajar">Bajar imagen para compartir</button>
+    <button type="button" class="boton secundario" id="otro">${dni ? 'Ver el pasaporte' : 'Ver el DNI'}</button>
+  </div>
+  <div id="hojas" class="hojas ${S.docTipo}"></div>`;
+};
+V.documento.ancho = true;
+V.documento.listo = () => {
+  $('#otro').addEventListener('click', () => { S.docTipo = S.docTipo === 'dni' ? 'pasaporte' : 'dni'; render(); });
+  const s = document.createElement('script'); s.src = 'assets/documentos.js?v=' + Date.now();
+  const h = $('#hojas-script'); h.innerHTML = ''; h.appendChild(s);
+};
+
+// ---------- panel de Sandra ----------
+V.admin = () => {
+  const perros = S.mascotas.filter(m => m.especie === 'perro').length, gatos = S.mascotas.filter(m => m.especie === 'gato').length;
+  const fil = [...CLIENTES]; if (S.usuario) fil.unshift(['Hoy', S.usuario.nombre, S.usuario.email, S.usuario.localidad || '', perros, gatos, S.usuario.novedades ? 'Sí' : 'No']);
+  const nums = [[fil.length, 'clientes'], [fil.filter(f => f[6] === 'Sí').length, 'aceptan novedades'], [fil.reduce((a, f) => a + f[4], 0), 'perros'], [fil.reduce((a, f) => a + f[5], 0), 'gatos'], [S.mascotas.filter(m => m.perdido).length, 'perdidos ahora'], [S.avisos, 'avisos recibidos']];
+  return `${flashHTML()}<p class="nota-demo">Panel de Sandra (kume.com.ar/mascotas/admin, con usuario y clave). Los clientes de la tabla son de ejemplo.</p>
+  <div class="titulo-fila"><h1>Clientes registrados</h1></div>
+  <div class="numeros">${nums.map(n => `<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('')}</div>
+  <p class="botones"><button class="boton" data-excel>Bajar todos (Excel)</button><button class="boton secundario" data-excel>Bajar solo los que aceptan novedades</button></p>
+  <p class="chico">A quienes no aceptaron novedades no se les puede mandar publicidad: solo los avisos de su cuenta.</p>
+  <div class="tabla-caja"><table><thead><tr><th>Alta</th><th>Nombre</th><th>Correo</th><th>Localidad</th><th>Mascotas</th><th>Novedades</th></tr></thead>
+  <tbody>${fil.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${esc(f[3])}</td><td>${f[4] ? f[4] + ' perro' + (f[4] > 1 ? 's' : '') + ' ' : ''}${f[5] ? f[5] + ' gato' + (f[5] > 1 ? 's' : '') : ''}</td><td>${f[6]}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="seccion">Medallas küme</h2>
+  <p class="chico">Cada medalla lleva un código propio. Se entrega sin activar; el cliente la escanea, ingresa con su correo y elige a qué mascota corresponde.</p>
+  <form class="tarjeta" id="f-lote"><h2>Lote nuevo</h2>
+    <div class="dos"><div><label for="l-cant">Cantidad de medallas</label><input id="l-cant" type="number" min="1" max="300" value="20"></div>
+    <div><label for="l-nota">Nota <span class="opc">(optativa)</span></label><input id="l-nota" maxlength="160" placeholder="Via 3D Funes, enero"></div></div>
+    <button class="boton" type="submit">Crear lote</button></form>
+  <div class="tabla-caja"><table><thead><tr><th>Lote</th><th>Fecha</th><th>Nota</th><th>Medallas</th><th>Activadas</th><th></th></tr></thead>
+  <tbody>${S.lotes.map(l => `<tr><td>${l.id}</td><td>${l.fecha.split('-').reverse().join('/')}</td><td>${esc(l.nota)}</td><td>${l.cantidad}</td><td>${S.medallas.filter(x => x.lote === l.id && x.mascota).length}</td><td><button class="link" data-zip>Bajar para Via 3D (ZIP)</button></td></tr>`).join('')}</tbody></table></div>`;
+};
+V.admin.ancho = true;
+V.admin.listo = () => {
+  document.querySelectorAll('[data-excel]').forEach((b, i) => b.addEventListener('click', () => {
+    const fil = [...CLIENTES]; if (S.usuario) fil.unshift(['Hoy', S.usuario.nombre, S.usuario.email, S.usuario.localidad || '', 0, 0, S.usuario.novedades ? 'Sí' : 'No']);
+    const filas = fil.filter(f => i === 0 || f[6] === 'Sí').map(f => [f[2], f[1], f[3], f[6], f[4] + f[5], f[4], f[5], f[0]].join(';'));
+    bajar(new Blob(['\ufeffCorreo;Nombre;Localidad;Acepta novedades;Mascotas;Perros;Gatos;Alta\r\n' + filas.join('\r\n')], { type: 'text/csv' }), 'kume clientes (ejemplo).csv');
+  }));
+  document.querySelectorAll('[data-zip]').forEach(b => b.addEventListener('click', () => aviso('En el sitio real baja un ZIP con un SVG por medalla, la hoja de prueba y la lista de códigos, listo para mandarle a Pablo.')));
+  $('#f-lote').addEventListener('submit', e => {
+    e.preventDefault(); const n = Math.max(1, Math.min(300, +$('#l-cant').value || 1)), id = S.lotes.length + 1;
+    S.lotes.push({ id, cantidad: n, nota: $('#l-nota').value.trim(), fecha: hoyISO() });
+    for (let i = 0; i < n; i++) S.medallas.push({ codigo: nuevoCodigo(6, true), lote: id, mascota: null });
+    flash = ['ok', `Lote ${id} creado con ${n} medallas. Ya lo puede bajar para Via 3D Funes.`]; render();
+  });
+};
+
+V.cuenta = () => { requiereCuenta(); return `<div class="tarjeta"><h1>Mi cuenta</h1><p class="chico">Correo: <b>${esc(S.usuario.email)}</b></p>
+  <p>Acá la persona cambia su nombre y localidad, activa o desactiva las novedades, cierra la sesión o borra su cuenta con todos sus datos (las fotos incluidas). Si tenía medalla, queda libre para volver a activarse.</p>
+  <button class="boton secundario" id="salir" type="button">Cerrar sesión</button></div>`; };
+V.cuenta.listo = () => $('#salir').addEventListener('click', () => { S.usuario = null; flash = ['ok', 'Cerró la sesión.']; ir('inicio'); });
+
+// ---------- enrutador ----------
+function render() {
+  const v = (location.hash || '#inicio').slice(1), f = V[v] || V.inicio;
+  const t = $('.toast'); if (t) t.remove();
+  const main = $('#vista'); main.className = f.ancho ? 'ancho' : 'angosto';
+  main.innerHTML = f();
+  menu();
+  if (f.listo) f.listo();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('#atajos button').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+addEventListener('hashchange', render);
+render();
+}
