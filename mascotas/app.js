@@ -95,7 +95,7 @@ V.correo = () => {
   <div class="correo">
     <div class="cab"><b>De:</b> küme &lt;no-responder@kume.com.ar&gt;<br><b>Para:</b> ${esc(c.para)}<br><b>Asunto:</b> ${esc(c.asunto)}</div>
     <div class="cuerpo">
-      <div class="marca-mail">küme</div>
+      <img src="assets/logo-kume.png" alt="küme" style="height:34px;width:auto;margin:4px 0 14px">
       <h2>${esc(c.titulo)}</h2>
       ${c.texto.map(t => `<p style="white-space:pre-line">${esc(t)}</p>`).join('')}
       ${c.boton ? `<button class="boton" id="btn-correo" type="button" style="width:auto">${esc(c.boton)}</button>` : ''}
@@ -420,6 +420,10 @@ function render() {
   const t = $('.toast'); if (t) t.remove();
   const main = $('#vista'); main.className = f.ancho ? 'ancho' : 'angosto';
   main.innerHTML = f();
+  const actual = v === 'ficha' ? mascota(S.ver) : v === 'documento' ? mascota(S.docId) : null;
+  const esGato = !!(actual && actual.especie === 'gato');
+  $('#logo').src = esGato ? 'assets/logo-kume-verde.png' : 'assets/logo-kume.png';
+  document.body.classList.toggle('gato', esGato);
   menu();
   if (f.listo) f.listo();
   scrollTo(0, 0);

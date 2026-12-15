@@ -168,3 +168,8 @@ input[type=number], select { width: 100%; font: inherit; font-size: 16px; paddin
 .recorte canvas:active { cursor: grabbing; }
 .recorte .zoom { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: 13px; color: var(--gris); margin-top: 10px; max-width: 340px; }
 .recorte .zoom input { flex: 1; accent-color: var(--naranja); }
+
+/* logo */
+.marca img { height: 36px; width: auto; display: block; }
+@media (max-width: 420px) { .marca img { height: 30px; } }
+.gato .barra { border-bottom-color: var(--verde); }

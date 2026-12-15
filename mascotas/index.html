@@ -8,6 +8,9 @@
 <meta name="claude:search" content="Demo navegable del registro de mascotas de küme: cuenta con ingreso por correo, ficha de cada perro o gato con foto encuadrable, QR, DNI y pasaporte de fantasía, modo Me perdí, activación de medallas y panel de administración. Los datos son de prueba y no se guardan.">
 <link rel="stylesheet" href="assets/estilo.css">
 <style>
+@font-face { font-family: kHelv; src: url(assets/fonts/helvetica.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: kHelv; src: url(assets/fonts/helvetica-bold.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: kHelv; src: url(assets/fonts/helvetica-oblique.woff2) format('woff2'); font-weight: 400; font-style: italic; }
 @font-face { font-family: kFirma; src: url(assets/fonts/dancing-script-700.woff2) format('woff2'); font-weight: 700; }
 :root { --letra: kHelv, Helvetica, "Helvetica Neue", Arial, sans-serif; color-scheme: light; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -38,7 +41,7 @@
   </nav>
 </div>
 <header class="barra">
-  <a class="marca" href="#inicio" aria-label="küme, inicio">küme</a>
+  <a class="marca" href="#inicio" aria-label="küme, inicio"><img id="logo" src="assets/logo-kume.png" alt="küme" width="111" height="36"></a>
   <nav id="menu"></nav>
 </header>
 <main id="vista" class="angosto"><p>Cargando…</p></main>
