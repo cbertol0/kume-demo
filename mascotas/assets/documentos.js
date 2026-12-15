@@ -326,11 +326,15 @@
     logo(g, 2.1, 1.3, 6.4, LOGO_SOBRE_ACENTO);
     texto(g, 'COMUNIDAD küme', 27.2, 6.2, 2.2, { peso: 700, color: AZUL });
 
-    texto(g, '¿Me encontró?', 4, 18.2, 4.6, { peso: 700, color: AZUL, max: 42 });
-    parrafo(g, 'Escanee el QR con la cámara del celular y avísele a mi familia. Sus datos no se publican.', 4, 23, 41, 2.15, 4, { color: '#3B4A57' });
-    etiqueta(g, 'ME LLAMO', 4, 35.2, { color: AZUL, mm: 1.85 });
-    var wn = texto(g, D.nombre, 4, 41.6, 6.2, { fam: FIRMA, peso: 700, max: 36 });
-    huella(g, 4 + wn + 3.2, 39, 3.2, MARRON);
+    texto(g, '¿Me encontró?', 4, 16, 4.3, { peso: 700, color: AZUL, max: 42 });
+    parrafo(g, 'Escanee el QR con la cámara del celular y avísele a mi familia. Sus datos no se publican.', 4, 20.4, 42, 1.95, 3, { color: '#3B4A57' });
+    etiqueta(g, 'ME LLAMO', 4, 30.4, { color: AZUL, mm: 1.75 });
+    var wn = texto(g, D.nombre, 4, 35.6, 4.8, { fam: FIRMA, peso: 700, max: 34 });
+    huella(g, 4 + wn + 3, 33.6, 2.8, MARRON);
+    etiqueta(g, 'PELO', 4, 38.8, { color: AZUL, mm: 1.6 });
+    parrafo(g, D.pelo || '—', 4, 41.4, 12.5, 1.85, 3, { inter: 1.13 });
+    etiqueta(g, 'SEÑAS PARTICULARES', 17.5, 38.8, { color: AZUL, mm: 1.6 });
+    parrafo(g, D.senas || '—', 17.5, 41.4, 29, 1.85, 3, { inter: 1.13 });
 
     // QR
     g.fillStyle = BLANCO; redondeado(g, 50.5, 11.2, 31, 31, 1.6); g.fill();
@@ -432,7 +436,7 @@
     foto(g, img, 6, 39, 27, 34, 1.5);
     holograma(g, 6, 39, 27, 34);
 
-    var x = 37, y = 40.5, paso = 6.4;
+    var x = 37, y = 40.5, paso = 6;
     function campo(es, en, val, op) {
       etiquetaDoble(g, es, en, x, y, 1.6);
       if (op && op.parrafo) parrafo(g, val, x, y + 2.9, 47, op.mm || 2.2, op.lineas || 2, { peso: op.peso || 700, inter: 1.12 });
@@ -442,12 +446,18 @@
     campo('Apellidos', 'Surnames', (D.apellido || '—').toUpperCase());
     campo('Nombres', 'Given names', D.nombre.toUpperCase());
     campo('Fecha de nacimiento', 'Date of birth', D.nacimiento ? D.nacimiento.replace(/\//g, ' / ') : '—');
-    campo('Sexo', 'Sex', D.sexo ? (D.sexo === 'Hembra' ? 'F (HEMBRA)' : 'M (MACHO)') : '—');
-    campo('Nacionalidad', 'Nationality', 'ARGENTINA');
+    // sexo y nacionalidad en la misma fila
+    etiquetaDoble(g, 'Sexo', 'Sex', x, y, 1.6);
+    texto(g, D.sexo ? (D.sexo === 'Hembra' ? 'F (HEMBRA)' : 'M (MACHO)') : '—', x, y + 3.2, 2.45, { peso: 700, max: 20 });
+    etiquetaDoble(g, 'Nacionalidad', 'Nationality', x + 23, y, 1.6);
+    texto(g, 'ARGENTINA', x + 23, y + 3.2, 2.45, { peso: 700, max: 24 });
+    y += paso;
+    campo('Color del pelo', 'Coat color', (D.pelo || '—').toUpperCase());
     var peso = D.peso ? D.peso + (D.forma ? ' (forma de ' + D.forma + ')' : '') : '—';
-    campo('Peso', 'Weight', peso, { parrafo: true, mm: 2.2, lineas: 2, alto: 8.6 });
+    campo('Peso', 'Weight', peso, { parrafo: true, mm: 2.1, lineas: 2, alto: 8.2 });
+    campo('Señas particulares', 'Distinguishing marks', D.senas || '—', { parrafo: true, mm: 2.1, lineas: 2, alto: 8.2 });
     campo('Autoridad', 'Authority', 'COMUNIDAD küme · ALIMENTO HOLÍSTICO');
-    campo('Actividades diarias', 'Daily activities', D.actividades || D.leGusta || '—', { parrafo: true, mm: 2, lineas: 2, peso: 400, alto: 9 });
+    campo('Actividades diarias', 'Daily activities', D.actividades || D.leGusta || '—', { parrafo: true, mm: 1.9, lineas: 2, peso: 400, alto: 9 });
 
     texto(g, 'Firma del portador /', 19.5, 78.6, 1.6, { color: '#3B4A57', align: 'center' });
     texto(g, 'Bearer’s signature', 19.5, 80.8, 1.6, { color: '#3B4A57', align: 'center', estilo: 'italic' });

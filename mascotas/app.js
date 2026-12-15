@@ -4,8 +4,8 @@ const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + Stri
 const S = {
   usuario: null,
   mascotas: [
-    { id: 1, codigo: 'yfyxhg3', nombre: 'Goyo', apellido: 'El Teckel de Pelo Duro', especie: 'perro', sexo: 'macho', nac: '2021-05-14', foto: 'assets/goyo.jpg', peso: '8,2', forma: 'salchicha con pelos y chalequito', actividades: 'Subirse a la mesada, vigilar los cuervos negros, dormir panza arriba y pedir küme', leGusta: 'Los paseos largos', noLeGusta: 'La aspiradora', plato: 'küme perros', perdido: false, mensaje: 'Es amigable pero se asusta con las motos.' },
-    { id: 2, codigo: 'yqzc22k', nombre: 'Luna', apellido: 'Reina del Sillón', especie: 'gato', sexo: 'hembra', nac: '2022-08-20', foto: 'assets/luna.jpg', peso: '4,3', forma: 'pan lactal cuando duerme', actividades: 'Dormir 18 horas, tirar cosas de la mesa, mirar por la ventana y pedir küme', leGusta: 'El sol de la tarde', noLeGusta: 'Los lunes', plato: 'küme gatos', perdido: false, mensaje: '' },
+    { id: 1, codigo: 'yfyxhg3', nombre: 'Goyo', apellido: 'El Teckel de Pelo Duro', especie: 'perro', sexo: 'macho', nac: '2021-05-14', foto: 'assets/goyo.jpg', peso: '8,2', forma: 'salchicha con pelos y chalequito', pelo: 'Colorado, de pelo duro', senas: 'Es chueco de atrás', actividades: 'Subirse a la mesada, vigilar los cuervos negros, dormir panza arriba y pedir küme', leGusta: 'Los paseos largos', noLeGusta: 'La aspiradora', plato: 'küme perros', perdido: false, mensaje: 'Es amigable pero se asusta con las motos.' },
+    { id: 2, codigo: 'yqzc22k', nombre: 'Luna', apellido: 'Reina del Sillón', especie: 'gato', sexo: 'hembra', nac: '2022-08-20', foto: 'assets/luna.jpg', peso: '4,3', forma: 'pan lactal cuando duerme', pelo: 'Atigrado marrón', senas: 'Antifaz negro y cola rayada', actividades: 'Dormir 18 horas, tirar cosas de la mesa, mirar por la ventana y pedir küme', leGusta: 'El sol de la tarde', noLeGusta: 'Los lunes', plato: 'küme gatos', perdido: false, mensaje: '' },
   ],
   medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
   lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
@@ -187,7 +187,7 @@ V.panel.listo = () => {
 let recorte = null;
 V.mascota = () => {
   requiereCuenta();
-  const m = S.editar ? mascota(S.editar) : { nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
+  const m = S.editar ? mascota(S.editar) : { nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', pelo: '', senas: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
   const ch = (a, b) => a === b ? 'checked' : '';
   return `<form class="tarjeta" id="f-mascota">
     <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : 'Nueva mascota'}</h1>
@@ -204,6 +204,11 @@ V.mascota = () => {
         <label><input type="radio" name="sexo" value="macho" ${ch(m.sexo, 'macho')}> Macho</label>
         <label><input type="radio" name="sexo" value="hembra" ${ch(m.sexo, 'hembra')}> Hembra</label></fieldset>
     </div>
+    <div class="dos">
+      <div><label for="m-pelo">Color de pelo</label><input id="m-pelo" maxlength="60" placeholder="Atigrado gris, colorado, negro con blanco…" value="${esc(m.pelo)}"></div>
+      <div><label for="m-senas">Característica distintiva</label><input id="m-senas" maxlength="160" placeholder="Es chueco de atrás, antifaz negro y cola rayada…" value="${esc(m.senas)}"></div>
+    </div>
+    <p class="chico">Lo que lo distingue a simple vista. Si algún día se pierde, ayuda a que lo reconozcan.</p>
     <label for="m-foto">Foto <span class="opc">${m.foto ? '(subir otra la reemplaza)' : '(de frente y con buena luz sale mejor)'}</span></label>
     ${m.foto ? `<img class="foto-previa" src="${esc(m.foto)}" alt="">` : ''}
     <input id="m-foto" type="file" accept="image/jpeg,image/png,image/webp">
@@ -261,7 +266,7 @@ V.mascota.listo = () => {
   $('#f-mascota').addEventListener('submit', e => {
     e.preventDefault();
     const val = s => $(s).value.trim(), radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
-    const datos = { nombre: val('#m-nombre'), apellido: val('#m-apellido'), especie: radio('especie'), sexo: radio('sexo'), nac: val('#m-nac'), peso: val('#m-peso').replace('.', ','), forma: val('#m-forma'), actividades: val('#m-act'), leGusta: val('#m-gusta'), noLeGusta: val('#m-nogusta'), plato: val('#m-plato'), mensaje: val('#m-msj') };
+    const datos = { nombre: val('#m-nombre'), apellido: val('#m-apellido'), especie: radio('especie'), sexo: radio('sexo'), nac: val('#m-nac'), peso: val('#m-peso').replace('.', ','), forma: val('#m-forma'), pelo: val('#m-pelo'), senas: val('#m-senas'), actividades: val('#m-act'), leGusta: val('#m-gusta'), noLeGusta: val('#m-nogusta'), plato: val('#m-plato'), mensaje: val('#m-msj') };
     if (recorte) datos.foto = recorte();
     let m;
     if (S.editar) { m = Object.assign(mascota(S.editar), datos); flash = ['ok', `Guardamos los cambios de ${m.nombre}.`]; }
@@ -278,7 +283,7 @@ V.mascota.listo = () => {
 // ---------- ficha pública (lo que ve quien escanea el QR) ----------
 V.ficha = () => {
   const m = mascota(S.ver) || S.mascotas[0]; if (!m) return '<p>No hay mascotas.</p>';
-  const campos = [['Actividades diarias', m.actividades], ['Le gusta', m.leGusta], ['No le gusta', m.noLeGusta], ['Plato favorito', m.plato]].filter(c => c[1]);
+  const campos = [['Color de pelo', m.pelo], ['Característica distintiva', m.senas], ['Actividades diarias', m.actividades], ['Le gusta', m.leGusta], ['No le gusta', m.noLeGusta], ['Plato favorito', m.plato]].filter(c => c[1]);
   return `<p class="nota-demo">Esto es lo que ve quien escanea el QR de ${esc(m.nombre)} con su celular. ${m.perdido ? '' : 'Para ver el aviso de perdido, active «Me perdí» desde «Mis mascotas».'}</p>
   <div class="celu"><div class="celu-cab">kume.com.ar/M/${esc(m.codigo.toUpperCase())}</div><main>
   ${m.perdido ? `<div class="banda-perdido" role="alert"><b>Me perdí</b><span>Mi familia me está buscando. Si me encontró, avísele con el botón de abajo.</span></div>` : ''}
@@ -354,7 +359,7 @@ V.documento = () => {
   const [a, mm, d] = (m.nac || '').split('-');
   window.DOC = { tipo: S.docTipo, nombre: m.nombre, apellido: m.apellido || '', especie: m.especie || 'perro', especieTxt: especieTxt(m),
     sexo: m.sexo ? (m.sexo === 'hembra' ? 'Hembra' : 'Macho') : '', nacimiento: m.nac ? `${d}/${mm}/${a}` : '', nacimientoLargo: m.nac ? `${+d} de ${MESES[+mm - 1]} de ${a}` : '', anio: a || '',
-    peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
+    peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', pelo: m.pelo || '', senas: m.senas || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
     codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
   return `<div class="titulo-fila"><h1>${esc(titulo)}</h1><a href="#panel">Volver a mis mascotas</a></div>
   <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'La tapa y las páginas de datos y de sellos (88 × 125 mm cada página), en una hoja A4 apaisada. Los sellos y sus fechas son distintos para cada mascota.'}</p>
