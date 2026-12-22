@@ -195,16 +195,17 @@ V.mascota = () => {
   const ch = (a, b) => a === b ? 'checked' : '';
   return `<form class="tarjeta" id="f-mascota">
     <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : 'Cuéntenos de su mascota'}</h1>
+    <p class="chico">Solo hacen falta el nombre y si es perro o gato. Todo lo demás es optativo.</p>
     <fieldset class="opciones"><legend>Es un…</legend>
       <label><input type="radio" name="especie" value="perro" required ${ch(m.especie, 'perro')}> Perro</label>
       <label><input type="radio" name="especie" value="gato" ${ch(m.especie, 'gato')}> Gato</label></fieldset>
     <div class="dos">
       <div><label for="m-nombre">Nombre</label><input id="m-nombre" required maxlength="40" value="${esc(m.nombre)}"></div>
-      <div><label for="m-apellido">Apellido <span class="opc">(el de la familia, optativo)</span></label><input id="m-apellido" maxlength="40" value="${esc(m.apellido)}"></div>
+      <div><label for="m-apellido">Apellido <span class="opc">(el de la familia)</span></label><input id="m-apellido" maxlength="40" value="${esc(m.apellido)}"></div>
     </div>
     <div class="dos">
       <div><label for="m-nac">Fecha de nacimiento <span class="opc">(aproximada sirve)</span></label><input id="m-nac" type="date" max="${hoyISO()}" value="${esc(m.nac)}"></div>
-      <fieldset class="opciones"><legend>Sexo <span class="opc">(optativo)</span></legend>
+      <fieldset class="opciones"><legend>Sexo</legend>
         <label><input type="radio" name="sexo" value="macho" ${ch(m.sexo, 'macho')}> Macho</label>
         <label><input type="radio" name="sexo" value="hembra" ${ch(m.sexo, 'hembra')}> Hembra</label></fieldset>
     </div>
@@ -222,7 +223,7 @@ V.mascota = () => {
       <label class="zoom"><span>Alejar</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Acercar o alejar"><span>Acercar</span></label>
     </div>
     <div class="dos">
-      <div><label for="m-peso">Peso en kg <span class="opc">(optativo)</span></label><input id="m-peso" inputmode="decimal" maxlength="5" placeholder="8,2" value="${esc(m.peso)}"></div>
+      <div><label for="m-peso">Peso en kg</label><input id="m-peso" inputmode="decimal" maxlength="5" placeholder="8,2" value="${esc(m.peso)}"></div>
       <div><label for="m-forma">Tiene forma de… <span class="opc">(para el DNI)</span></label><input id="m-forma" maxlength="80" placeholder="salchicha con pelos y chalequito" value="${esc(m.forma)}"></div>
     </div>
     <label for="m-act">Actividades diarias</label><input id="m-act" maxlength="160" placeholder="Dormir, esperar y volver a dormir" value="${esc(m.actividades)}">
@@ -316,9 +317,9 @@ V.ficha = () => {
   <form class="tarjeta avisar" id="f-avisar">
     <h2>¿Me encontró? Avise a mi familia</h2>
     <p class="chico">Le llega por correo a mi familia. Usamos sus datos solo para eso y no se publican. <a href="#privacidad" target="_blank">Política de privacidad</a></p>
-    <label for="a-nombre">Su nombre</label><input id="a-nombre" maxlength="80" value="Ana">
+    <label for="a-nombre">Su nombre <span class="opc">(optativo)</span></label><input id="a-nombre" maxlength="80" value="Ana">
     <label for="a-tel">Su teléfono o WhatsApp</label><input id="a-tel" type="tel" required maxlength="40" value="11 5555-1234">
-    <label for="a-msj">¿Dónde está o dónde lo vio?</label><textarea id="a-msj" rows="3" maxlength="600">Está conmigo, en la plaza de Paraguay y Gallo.</textarea>
+    <label for="a-msj">¿Dónde está o dónde lo vio? <span class="opc">(optativo)</span></label><textarea id="a-msj" rows="3" maxlength="600">Está conmigo, en la plaza de Paraguay y Gallo.</textarea>
     <button class="boton ${m.perdido ? 'alerta' : ''}" type="submit">Avisar a mi familia</button>
   </form>
   <p class="ficha-pie">Ficha creada con küme. Haga la de su mascota.</p></main></div>`;
@@ -614,49 +615,22 @@ V.cuenta.listo = () => {
 // ---------- política de privacidad (borrador: lo resaltado falta completar) ----------
 const falta = t => `<mark>[${t}]</mark>`;
 V.privacidad = () => `<div class="titulo-fila"><h1>Política de privacidad</h1><a href="#${S.usuario ? 'panel' : 'inicio'}">Volver</a></div>
-  <p class="nota-demo"><b>Borrador para revisar.</b> Lo resaltado falta completar con los datos de la empresa.</p>
+  <p class="nota-demo"><b>Borrador.</b> En amarillo, lo que falta completar.</p>
   <article class="tarjeta legal">
-    <p class="intro">En pocas palabras: guardamos lo justo para que su mascota tenga su ficha y pueda volver a casa si se pierde. Quien escanea el QR ve los datos de la mascota, no su nombre, su correo ni su localidad.</p>
-
-    <h2>Quién guarda sus datos</h2>
-    <p>${falta('razón social de la empresa')}, CUIT ${falta('número')}, con domicilio en ${falta('calle, número y localidad')}, titular de la marca küme. Para cualquier consulta sobre sus datos: <a href="mailto:info@kume.com.ar">info@kume.com.ar</a>.</p>
-
-    <h2>Qué datos guardamos</h2>
+    <p class="intro">Guardamos lo justo para que su mascota tenga su ficha y pueda volver a casa si se pierde.</p>
     <ul>
-      <li><b>De usted:</b> correo electrónico y nombre, que hacen falta para tener la cuenta, y localidad, que es optativa.</li>
-      <li><b>De su mascota:</b> lo que usted cargue en la ficha, la foto y los códigos de sus medallas.</li>
-      <li><b>De quien la encuentra:</b> el nombre, el teléfono y el mensaje que escriba en el aviso.</li>
+      <li><b>Obligatorio:</b> su correo y su nombre, y de la mascota, el nombre y si es perro o gato. Sin eso no hay ficha, y si el correo está mal no podemos avisarle.</li>
+      <li><b>Optativo:</b> todo lo demás, incluidas su localidad, la foto y las novedades de küme por correo.</li>
+      <li><b>Quien escanea el QR</b> ve la ficha de la mascota con lo que usted cargó. No ve su nombre, su correo ni su localidad.</li>
+      <li><b>Si alguien la encuentra,</b> deja su teléfono y, si quiere, su nombre y un mensaje. Eso le llega a usted por correo.</li>
+      <li><b>No vendemos sus datos</b> ni se los pasamos a otras empresas para publicidad. Solo los ven el equipo de küme y el servicio que aloja el sitio.</li>
+      <li><b>Puede corregir o borrar todo</b> cuando quiera, desde «Mi cuenta».</li>
     </ul>
-    <p>Si no nos da su correo y su nombre, no podemos crear la cuenta. Si un dato está mal, quizás no podamos avisarle cuando alguien encuentre a su mascota.</p>
-
-    <h2>Para qué los usamos</h2>
-    <ul>
-      <li>Para que entre a su cuenta y arme la ficha, el QR, el DNI y el pasaporte.</li>
-      <li>Para avisarle por correo si alguien encuentra a su mascota.</li>
-      <li>Para mandarle novedades de küme, solo si marcó que quiere recibirlas. Puede darse de baja cuando quiera, desde «Mi cuenta».</li>
-    </ul>
-
-    <h2>Quién los ve</h2>
-    <ul>
-      <li><b>Quien escanea el QR</b> ve la ficha de la mascota con todo lo que usted haya cargado, incluido el apellido si lo puso. No ve su nombre, su correo ni su localidad.</li>
-      <li><b>Usted</b> recibe los datos que deja quien encontró a su mascota, para poder comunicarse.</li>
-      <li><b>El equipo de küme</b> ve los datos de las cuentas para administrar el servicio.</li>
-      <li><b>La empresa que aloja el sitio</b> los guarda en sus servidores por encargo nuestro.</li>
-    </ul>
-    <p>No vendemos sus datos ni se los pasamos a otras empresas para que le hagan publicidad.</p>
-
-    <h2>Cuánto tiempo los guardamos</h2>
-    <p>Mientras tenga su cuenta. Si quita una mascota, se borra su ficha. Si borra la cuenta, se borran sus datos, las fichas y las fotos, salvo lo que la ley nos obligue a conservar.</p>
-
-    <h2>Sus derechos</h2>
-    <p>Puede ver, corregir y borrar sus datos desde «Mi cuenta», o pedirlo por correo a <a href="mailto:info@kume.com.ar">info@kume.com.ar</a>. Le damos acceso dentro de los 10 días corridos, y corregimos o borramos dentro de los 5 días hábiles de recibir su pedido.</p>
-    <p>El acceso a sus datos es gratuito a intervalos no menores de seis meses, salvo que acredite un interés legítimo para pedirlo antes (artículo 14, inciso 3, de la Ley 25.326). También puede pedir en cualquier momento que saquemos su nombre de nuestros envíos de publicidad (artículo 27).</p>
-    <p class="leyenda">LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
-    <p>Base de datos inscripta ante la Agencia de Acceso a la Información Pública: ${falta('número de inscripción, cuando esté')}.</p>
-
-    <h2>Si algo cambia</h2>
-    <p>Si modificamos esta política, publicamos acá la versión nueva con su fecha. Si el cambio es importante, además le avisamos por correo.</p>
-    <p class="chico">Última actualización: ${falta('fecha de publicación')}.</p>
+    <div class="leyenda">
+      <p>Responsable de los datos: ${falta('razón social')}, ${falta('domicilio')}, ${falta('CUIT: optativo')}, ${falta('N.º de inscripción en la AAIP: optativo')}. Ley 25.326: puede pedir acceso a sus datos, gratis cada seis meses o antes si acredita un interés legítimo, y su corrección, su borrado o la baja de la publicidad en cualquier momento, en info@kume.com.ar. Respondemos el acceso en 10 días corridos y el resto en 5 hábiles.</p>
+      <p>LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+      <p>Vigente desde ${falta('fecha')}.</p>
+    </div>
   </article>`;
 
 // ---------- enrutador ----------

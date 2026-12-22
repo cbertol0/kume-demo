@@ -313,5 +313,7 @@ th { background: var(--gris-cl); color: var(--negro); }
 .legal ul { padding-left: 20px; margin: 0 0 12px; }
 .legal li { margin-bottom: 6px; }
 .legal mark { background: #FFE58A; color: var(--negro); padding: 1px 4px; border-radius: 4px; }
-.legal .leyenda { background: var(--fondo); border-radius: 10px; padding: 14px; font-size: 14px; }
+.legal .leyenda { background: var(--fondo); border-radius: 10px; padding: 14px; margin-top: 20px; }
+.legal .leyenda p { font-size: 13px; margin: 0 0 8px; }
+.legal .leyenda p:last-child { margin: 0; }
 .legal a { color: var(--enlace); }
