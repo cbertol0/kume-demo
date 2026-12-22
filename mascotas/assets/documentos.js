@@ -405,6 +405,24 @@
     return L.c;
   }
 
+  function pasContratapa() {
+    var L = lienzo(PW, PH), g = L.g;
+    g.fillStyle = ACENTO; g.fillRect(0, 0, PW, PH);
+    g.save(); g.globalAlpha = 0.1; g.strokeStyle = SOBRE_ACENTO; g.lineWidth = 0.3;
+    for (var r = 8; r < 90; r += 5) { g.beginPath(); g.arc(PW / 2, 58, r, 0, Math.PI * 2); g.stroke(); }
+    g.restore();
+    texto(g, 'Este pasaporte es de', PW / 2, 20, 2.8, { color: SOBRE_ACENTO, align: 'center' });
+    texto(g, D.nombre, PW / 2, 31, 9, { fam: FIRMA, peso: 700, color: SOBRE_ACENTO, align: 'center', max: PW - 20 });
+    g.fillStyle = BLANCO; redondeado(g, PW / 2 - 18, 41, 36, 36, 1.6); g.fill();
+    qrDibujo(g, PW / 2 - 17, 42, 34, false);
+    texto(g, '¿Me encontró? Escanee el QR', PW / 2, 84, 2.6, { peso: 700, color: SOBRE_ACENTO, align: 'center' });
+    texto(g, 'y avísele a mi familia.', PW / 2, 87.6, 2.6, { peso: 700, color: SOBRE_ACENTO, align: 'center' });
+    marca(g, PW / 2, 103, 6, SOBRE_ACENTO, 'center');
+    texto(g, 'El primer alimento holístico de Latinoamérica,', PW / 2, 112, 2.2, { color: SOBRE_ACENTO, align: 'center' });
+    texto(g, 'orgullosamente argentino.', PW / 2, 115.1, 2.2, { color: SOBRE_ACENTO, align: 'center' });
+    return L.c;
+  }
+
   function holograma(g, x, y, w, h) {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
     var cols = ['rgba(255,120,200,.22)', 'rgba(120,200,255,.22)', 'rgba(150,255,170,.2)', 'rgba(255,220,120,.2)'];
@@ -517,6 +535,18 @@
       { f: 'malvinas', c: '#2F6DB5', x: 51, y: 111, t1: 'ISLAS MALVINAS · ARGENTINA', t2: g2 ? 'VISITA GATUNA' : 'VISITA PERRUNA', r: 0.02 },
       { f: 'kume', c: ACENTO_OSC, x: 75, y: 100, r: -0.15 },
     ];
+    // destinos elegidos por la familia: D.sellos = [{ lugar, fecha: 'AAAA-MM-DD' o '' }], hasta 9; el de küme va siempre
+    if (D.sellos) S = S.filter(function (s, i) {
+      if (s.f === 'kume') return true;
+      var v = D.sellos[i]; if (!v) return false;
+      var malv = /malvinas/i.test(v.lugar);
+      if (malv && s.f !== 'malvinas') { s.f = 'malvinas'; s.t2 = g2 ? 'VISITA GATUNA' : 'VISITA PERRUNA'; }
+      else if (!malv && s.f === 'malvinas') { s.f = 'rect'; s.t2 = 'ENTRADA'; s.t3 = g2 ? 'VISITA GATUNA' : 'VISITA PERRUNA'; }
+      else if (s.f === 'circulo' && !/miami/i.test(v.lugar)) { s.t2 = 'ADMITIDO'; s.t3 = g2 ? 'VISA FELINA' : 'VISA CANINA'; }
+      s.t1 = v.lugar.toUpperCase().replace(/KÜME/g, 'küme');
+      if (v.fecha) { var p = v.fecha.split('-'); F[i] = fechaSello(new Date(+p[0], +p[1] - 1, +p[2])); }
+      return true;
+    });
     S.forEach(function (s, i) {
       g.save(); g.translate(s.x, s.y); g.rotate(s.r + (azar() - 0.5) * 0.08); g.globalAlpha = 0.86; tinta(g, s.c); g.lineWidth = 0.45;
       var w = 34, h = 15;
@@ -554,7 +584,7 @@
         desgaste(g, -17, -8, 34, 16);
       } else if (s.f === 'circulo') {
         g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.stroke(); g.lineWidth = 0.2; g.beginPath(); g.arc(0, 0, 9.8, 0, Math.PI * 2); g.stroke();
-        textoEnArco(g, s.t1, 0, 0, 8.7, 1.4, s.c, false);
+        textoEnArco(g, s.t1, 0, 0, 8.7, 1.4 * Math.min(1, 22 / s.t1.length), s.c, false);
         textoEnArco(g, s.t3, 0, 0, 8.6, 1.5, s.c, true);
         texto(g, s.t2, 0, -2.2, 1.35, { peso: 700, align: 'center', color: s.c });
         texto(g, F[i], 0, 1.4, 2.1, { peso: 700, align: 'center', color: s.c, max: 15 });
@@ -622,7 +652,7 @@
       principales = [piezas[0][1]];
     } else {
       pliego = pasPliego(pasDatos(img), pasSellos());
-      piezas = [['Tapa', pasTapa()], ['Páginas 2 y 3', pliego]];
+      piezas = [['Contratapa y tapa', pasPliego(pasContratapa(), pasTapa())], ['Páginas 2 y 3', pliego]];
       principales = [pasLibro(pliego)];
     }
     piezas.forEach(function (p) {

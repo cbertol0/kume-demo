@@ -373,6 +373,15 @@ V.activar.listo = () => { const f = $('#f-activar'); if (f) f.addEventListener('
 }); };
 
 // ---------- DNI y pasaporte (el mismo dibujo que el sitio real) ----------
+const MAX_DESTINOS = 9;
+const DESTINOS = ['Argentina · Ezeiza', 'Brasil · Río de Janeiro', 'Uruguay · Colonia', 'Chile · Santiago', 'España · Madrid', 'Estados Unidos · Miami', 'México · Cancún', 'Colombia · Bogotá', 'Islas Malvinas · Argentina'].map(lugar => ({ lugar, fecha: '' }));
+const IDEAS = { perro: ['Mar del Plata', 'Bariloche', 'La plaza del barrio', 'La casa de la abuela', 'El sillón prohibido', 'El quincho'], gato: ['Arriba de la heladera', 'El balcón', 'La caja vacía', 'La casa de la abuela', 'El sillón prohibido', 'Mar del Plata'] };
+const filaDestino = (v, nac) => `<div class="destino">
+    <input class="d-lugar" aria-label="Destino" maxlength="28" placeholder="Mar del Plata" value="${esc(v.lugar)}">
+    <button type="button" class="d-quitar" aria-label="Quitar este destino">×</button>
+    ${v.fecha ? '' : '<button type="button" class="d-poner enlace">Poner la fecha</button>'}
+    <input class="d-fecha" type="date" aria-label="Fecha del viaje" min="${esc(nac)}" value="${esc(v.fecha)}" ${v.fecha ? '' : 'hidden'}>
+  </div>`;
 V.documento = () => {
   const m = mascota(S.docId) || S.mascotas[0]; if (!m) return sinMascotas;
   const dni = S.docTipo === 'dni', titulo = (dni ? 'DNI küme de ' : 'Pasaporte küme de ') + m.nombre;
@@ -380,21 +389,56 @@ V.documento = () => {
   window.DOC = { tipo: S.docTipo, nombre: m.nombre, apellido: m.apellido || '', especie: m.especie || 'perro', especieTxt: especieTxt(m),
     sexo: m.sexo ? (m.sexo === 'hembra' ? 'Hembra' : 'Macho') : '', nacimiento: m.nac ? `${d}/${mm}/${a}` : '', nacimientoLargo: m.nac ? `${+d} de ${MESES[+mm - 1]} de ${a}` : '', anio: a || '',
     peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', pelo: m.pelo || '', senas: m.senas || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
-    codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
+    sellos: m.sellos || DESTINOS, codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
   return `<div class="titulo-fila"><h1>${dni ? 'El DNI de' : 'El pasaporte de'} <span class="nombre">${esc(m.nombre)}</span></h1><a href="#panel">Volver a mis mascotas</a></div>
-  <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'La tapa y las páginas de datos y de sellos (88 × 125 mm cada página), en una hoja A4 apaisada. Los sellos y sus fechas son distintos para cada mascota.'}</p>
+  <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'Una libreta de 88 × 125 mm con tapa, contratapa, datos y sellos, en una sola hoja A4. Se recortan las dos piezas, se doblan al medio y se pegan una dentro de la otra.'}</p>
   <div class="botones">
     <button type="button" class="boton" id="imprimir">Imprimir</button>
     <button type="button" class="boton secundario" id="bajar">Bajar imagen para compartir</button>
     <button type="button" class="boton secundario" id="otro">${dni ? 'Ver el pasaporte' : 'Ver el DNI'}</button>
+    ${dni ? '' : '<button type="button" class="boton secundario" id="ir-destinos">Elegir sus destinos</button>'}
   </div>
   <div id="hojas" class="hojas ${S.docTipo}"></div>
-  <style>@page { size: A4 ${dni ? 'portrait' : 'landscape'}; margin: ${dni ? 12 : 10}mm; }</style>`;
+  ${dni ? '' : `<form class="tarjeta destinos" id="f-destinos">
+    <h2>¿Por dónde anduvo ${esc(m.nombre)}?</h2>
+    <p class="chico">Cada destino es un sello del pasaporte: un viaje de verdad, uno soñado o el sillón del living. Entran hasta ${MAX_DESTINOS}. Si no pone la fecha, la inventamos.</p>
+    <div id="d-filas">${(m.sellos || DESTINOS).map(v => filaDestino(v, m.nac)).join('')}</div>
+    <p class="d-acciones"><button type="button" class="enlace" id="d-sumar">+ Agregar destino</button><button type="button" class="enlace" id="d-vaciar">Empezar de cero</button></p>
+    <p class="chico">Algunas ideas:</p>
+    <p class="ideas">${IDEAS[m.especie === 'gato' ? 'gato' : 'perro'].map(t => `<button type="button" data-idea="${esc(t)}">${esc(t)}</button>`).join('')}</p>
+    <button class="boton" type="submit">Sellar el pasaporte</button>
+  </form>`}
+  <style>@page { size: A4 portrait; margin: 10mm; }</style>`;
 };
 V.documento.ancho = true;
 V.documento.listo = () => {
   if (!S.mascotas.length) return;
   $('#otro').addEventListener('click', () => { S.docTipo = S.docTipo === 'dni' ? 'pasaporte' : 'dni'; render(); });
+  const f = $('#f-destinos');
+  if (f) {
+    const m = mascota(S.docId) || S.mascotas[0], filas = $('#d-filas');
+    const sumar = lugar => {
+      const libre = lugar && [...filas.querySelectorAll('.d-lugar')].find(i => !i.value.trim());
+      if (libre) { libre.value = lugar; return; }
+      if (filas.children.length >= MAX_DESTINOS) return aviso(`Ya hay ${MAX_DESTINOS} destinos: quite uno para sumar otro.`);
+      filas.insertAdjacentHTML('beforeend', filaDestino({ lugar: lugar || '', fecha: '' }, m.nac));
+      if (!lugar) filas.lastElementChild.querySelector('.d-lugar').focus();
+    };
+    $('#ir-destinos').addEventListener('click', () => f.scrollIntoView({ behavior: 'smooth' }));
+    $('#d-sumar').addEventListener('click', () => sumar(''));
+    $('#d-vaciar').addEventListener('click', () => { filas.innerHTML = ''; sumar(''); });
+    f.querySelectorAll('[data-idea]').forEach(b => b.addEventListener('click', () => sumar(b.dataset.idea)));
+    filas.addEventListener('click', e => {
+      const fila = e.target.closest('.destino');
+      if (e.target.matches('.d-quitar')) fila.remove();
+      if (e.target.matches('.d-poner')) { e.target.remove(); const i = fila.querySelector('.d-fecha'); i.hidden = false; i.focus(); }
+    });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      m.sellos = [...filas.children].map(x => ({ lugar: x.querySelector('.d-lugar').value.trim(), fecha: x.querySelector('.d-fecha').value })).filter(v => v.lugar);
+      render(); scrollTo(0, 0); aviso(m.sellos.length ? `¡Sellado! ${m.nombre} ya tiene ${m.sellos.length === 1 ? 'su destino' : 'sus ' + m.sellos.length + ' destinos'}.` : 'El pasaporte quedó solo con el sello de küme.');
+    });
+  }
   const s = document.createElement('script'); s.src = 'assets/documentos.js?v=' + Date.now();
   const h = $('#hojas-script'); h.innerHTML = ''; h.appendChild(s);
 };
