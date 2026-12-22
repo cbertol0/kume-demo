@@ -427,7 +427,7 @@ V.calculadora.listo = () => {
         ${RACION.ejemplo ? '<p class="calc-ej">Ejemplo</p>' : ''}
       </div>
       <div class="calc-prod"><img src="${bo.foto}" alt="Bolsa de ${t.producto}${bo.tipo ? ', ' + bo.tipo.toLowerCase() : ''}">
-        <div><h2>${t.producto}</h2>${bo.tipo ? `<p class="calc-tipo">${bo.tipo}</p>` : ''}<dl>${t.bolsas.map(b => `<dt>Bolsa de ${numero(b)} kg</dt><dd>${dura(b, g) === 1 ? '1 día' : numero(dura(b, g)) + ' días'}</dd>`).join('')}</dl></div></div>`;
+        <div><h2>${t.producto}</h2>${bo.tipo ? `<p class="calc-tipo">${bo.tipo}</p>` : ''}<h3 class="calc-dura">Duración de la bolsa</h3><dl>${t.bolsas.map(b => `<dt>Bolsa de ${numero(b)} kg</dt><dd>${dura(b, g) === 1 ? '1 día' : numero(dura(b, g)) + ' días'}</dd>`).join('')}</dl></div></div>`;
   };
   $('#r-masc').addEventListener('change', e => { S.racionId = +e.target.value; render(); });
   f.addEventListener('input', e => { if (e.target.id !== 'r-masc') calcular(); });
@@ -496,10 +496,55 @@ V.admin.listo = () => {
   });
 };
 
-V.cuenta = () => { requiereCuenta(); return `<div class="tarjeta"><h1>Mi cuenta</h1><p class="chico">Correo: <b>${esc(S.usuario.email)}</b></p>
-  <p>Acá la persona cambia su nombre y localidad, activa o desactiva las novedades, cierra la sesión o borra su cuenta con todos sus datos (las fotos incluidas). Si tenía medalla, queda libre para volver a activarse.</p>
-  <button class="boton secundario" id="salir" type="button">Cerrar sesión</button></div>`; };
-V.cuenta.listo = () => $('#salir').addEventListener('click', () => { S.usuario = null; flash = ['ok', 'Cerró la sesión.']; ir('inicio'); });
+// ---------- mi cuenta ----------
+const INICIALES = JSON.stringify(S.mascotas); // Goyo y Luna, para dejar la demo como al principio al borrar la cuenta
+V.cuenta = () => {
+  requiereCuenta();
+  const u = S.usuario, meds = S.medallas.filter(x => x.mascota).map(x => `${x.codigo} (${esc((mascota(x.mascota) || {}).nombre)})`);
+  return `${flashHTML()}<h1>Mi cuenta</h1>
+  <form class="tarjeta" id="f-cuenta">
+    <h2>Sus datos</h2>
+    <label for="c-email">Correo electrónico</label>
+    <input id="c-email" type="email" value="${esc(u.email)}" readonly aria-describedby="c-email-n">
+    <p class="chico" id="c-email-n">Con este correo entra a su cuenta y recibe los avisos si su mascota se pierde.</p>
+    <div class="dos">
+      <div><label for="c-nombre">Nombre</label><input id="c-nombre" required maxlength="80" value="${esc(u.nombre)}"></div>
+      <div><label for="c-loc">Localidad <span class="opc">(optativo)</span></label><input id="c-loc" maxlength="80" value="${esc(u.localidad)}"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="c-nov" ${u.novedades ? 'checked' : ''}> <span>Quiero recibir novedades de küme por correo.</span></label>
+    <button class="boton" type="submit">Guardar los cambios</button>
+  </form>
+  <section class="tarjeta">
+    <h2>Resumen</h2>
+    <dl class="resumen">
+      <dt>Cliente desde</dt><dd>${u.nueva ? hoyISO().split('-').reverse().join('/') : '14/12/2026'}</dd>
+      <dt>Mascotas</dt><dd>${S.mascotas.map(m => esc(m.nombre)).join(', ') || 'Ninguna todavía'}</dd>
+      <dt>Medallas activas</dt><dd>${meds.join(', ') || 'Ninguna todavía'}</dd>
+    </dl>
+    <button class="boton secundario" id="salir" type="button">Cerrar sesión</button>
+  </section>
+  <details class="tarjeta zona-peligro">
+    <summary>Borrar mi cuenta</summary>
+    <p>Se borran sus datos, las fichas y las fotos de ${S.mascotas.length === 1 ? 'su mascota' : 'sus mascotas'}. Los QR que haya impreso dejan de funcionar y las medallas quedan libres para volver a activarse. No se puede deshacer.</p>
+    <label class="check"><input type="checkbox" id="c-seguro"> <span>Entiendo que se borra todo.</span></label>
+    <button class="boton alerta" id="c-borrar" type="button" disabled>Borrar mi cuenta</button>
+  </details>`;
+};
+V.cuenta.listo = () => {
+  $('#f-cuenta').addEventListener('submit', e => {
+    e.preventDefault(); const nombre = $('#c-nombre').value.trim();
+    if (!nombre) { $('#c-nombre').value = ''; $('#c-nombre').reportValidity(); return; }
+    Object.assign(S.usuario, { nombre, localidad: $('#c-loc').value.trim(), novedades: $('#c-nov').checked });
+    flash = ['ok', 'Guardamos los cambios de su cuenta.']; render();
+  });
+  $('#salir').addEventListener('click', () => { S.usuario = null; flash = ['ok', 'Cerró la sesión.']; ir('inicio'); });
+  $('#c-seguro').addEventListener('change', e => { $('#c-borrar').disabled = !e.target.checked; });
+  $('#c-borrar').addEventListener('click', () => {
+    S.usuario = null; S.mascotas = JSON.parse(INICIALES); S.medallas.forEach(x => { x.mascota = null; });
+    S.editar = S.ver = S.racionId = S.pendiente = null; S.docId = 1;
+    flash = ['ok', 'Borramos su cuenta y todos sus datos. (En este demo, Goyo y Luna vuelven como ejemplo.)']; ir('inicio');
+  });
+};
 
 // ---------- enrutador ----------
 function render() {

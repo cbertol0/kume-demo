@@ -207,3 +207,13 @@ input[type=number], select { width: 100%; font: inherit; font-size: 16px; paddin
 .t-racion .celda { width: 92px; padding: 7px 9px; }
 @media (max-width: 480px) { .barra { padding: 12px 14px; gap: 10px; } .barra nav { gap: 12px; flex-wrap: nowrap; } .barra nav a { font-size: 13px; white-space: nowrap; } }
 .calc-tipo { margin: -4px 0 12px; font-size: 15px; }
+
+/* mi cuenta */
+input[readonly] { background: var(--fondo); color: var(--gris); }
+#c-email-n { margin: 6px 0 0; }
+.resumen { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; }
+.resumen dt, .resumen dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--gris-cl); }
+.resumen dt { color: var(--gris); padding-right: 20px; }
+.resumen dd { text-align: right; font-weight: 700; }
+.boton:disabled { background: var(--gris-cl); color: var(--gris); cursor: not-allowed; }
+.calc-dura { font-size: 14px; margin: 0 0 6px; }
