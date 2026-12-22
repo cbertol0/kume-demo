@@ -1,9 +1,9 @@
 // küme · calculadora de ración
-// ESTOS NÚMEROS SON DE EJEMPLO, no son los de küme. Para poner los reales alcanza con cambiar este archivo:
+// ESTOS NÚMEROS SON DE EJEMPLO, no son los de küme.
+// ¡NO PONER ACÁ LOS NÚMEROS REALES! La fórmula es exclusiva de Sandra y este archivo lo puede abrir cualquiera.
+// En el sitio real la tabla queda en la base de datos, la cuenta se hace en el servidor y el navegador recibe solo el resultado.
 //  - tramos: [hasta cuántos kg pesa, gramos por día]. El último va con Infinity («más de…»).
 //  - edad y actividad: cuánto se suma o se resta, en porcentaje.
-//  - ejemplo: pasar a false cuando los números sean los definitivos (saca los carteles de ejemplo).
-// Si la fórmula de küme no es una tabla, se cambia solo gramosPorDia().
 window.RACION = {
   ejemplo: true,
   perro: {

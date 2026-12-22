@@ -537,7 +537,7 @@
     ];
     // destinos elegidos por la familia: D.sellos = [{ lugar, fecha: 'AAAA-MM-DD' o '' }], hasta 9; el de küme va siempre
     if (D.sellos) S = S.filter(function (s, i) {
-      if (s.f === 'kume') return true;
+      if (s.f === 'kume') return D.cliente !== false; // sello exclusivo: se gana con la primera bolsa
       var v = D.sellos[i]; if (!v) return false;
       var malv = /malvinas/i.test(v.lugar);
       if (malv && s.f !== 'malvinas') { s.f = 'malvinas'; s.t2 = g2 ? 'VISITA GATUNA' : 'VISITA PERRUNA'; }

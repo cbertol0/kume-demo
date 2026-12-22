@@ -325,3 +325,30 @@ th { background: var(--gris-cl); color: var(--negro); }
 .olvido { margin: 8px 0 14px; }
 .cambiar-clave summary { cursor: pointer; font-weight: 700; }
 .cambiar-clave form { margin-top: 14px; }
+
+/* Portada: el DNI primero */
+.hero-dni { text-align: center; }
+.hero-dni img { display: block; width: 100%; height: auto; margin: 22px 0 6px; filter: drop-shadow(0 14px 22px rgba(60,35,10,.22)); }
+.hero-dni .boton { width: 100%; font-size: 20px; padding: 16px; }
+.ademas { margin: 0 0 24px; }
+.ademas ul { list-style: none; padding: 0; margin: 0; }
+.ademas li { padding: 12px 0; border-top: 1px solid var(--linea); }
+.corta .extra, [hidden] { display: none !important; }
+/* DNI sin cuenta todavía */
+.guardar { display: flex; gap: 20px; align-items: center; justify-content: space-between; background: var(--suave); border: 0; }
+.guardar h2 { margin: 0 0 4px; } .guardar p { margin: 0; }
+.guardar .boton { width: auto; flex: none; margin: 0; }
+.nota-sello { font-size: 15px; color: var(--gris); }
+/* La bolsa */
+.bolsa { margin: 14px 18px 0; padding: 14px 16px; background: var(--fondo); border-radius: 10px; }
+.bolsa p { margin: 0 0 8px; } .bolsa .boton { width: 100%; margin: 6px 0 0; padding: 11px; font-size: 15px; text-align: center; }
+.bolsa.pocos { background: var(--suave); } .bolsa.pocos .boton.secundario { background: #fff; }
+.nivel { height: 10px; border-radius: 5px; background: #fff; border: 1px solid var(--linea); overflow: hidden; margin: 0 0 8px; }
+.nivel i { display: block; height: 100%; background: var(--vivo); }
+/* Correos */
+.grupo-correos { margin: 26px 0; }
+.fila-correo { display: grid; gap: 2px; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; margin: 0 0 10px; cursor: pointer; }
+.fila-correo:hover { background: var(--suave); }
+.fila-correo .cuando { font-size: 14px; color: var(--enlace); font-weight: 700; } .fila-correo .chico { margin: 0; }
+.foto-correo { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 10px; margin: 0 0 14px; }
+@media (max-width: 560px) { .guardar { flex-direction: column; align-items: stretch; } .guardar .boton { width: 100%; } }
