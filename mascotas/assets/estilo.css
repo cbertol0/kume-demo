@@ -354,6 +354,16 @@ th { background: var(--gris-cl); color: var(--negro); }
 .fila-correo:hover { background: var(--suave); }
 .fila-correo .cuando { font-size: 14px; color: var(--enlace); font-weight: 700; } .fila-correo .chico { margin: 0; }
 .foto-correo { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 10px; margin: 0 0 14px; }
-@media (max-width: 560px) { /* «Me perdí» con WhatsApp optativo */
+/* «Me perdí» con WhatsApp optativo */
 .cuidados { margin: 14px 0; padding: 14px 16px 14px 34px; background: #FBE9E7; border-radius: 10px; font-size: 15px; }
 .cuidados li + li { margin-top: 6px; }
+/* Logos que caen como hojas, detrás de todo y muy suaves */
+.caen { display: none; } .con-hojas .caen { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: .2; }
+.caen i { position: absolute; top: 0; width: var(--t); height: var(--t); animation: caer var(--d) linear var(--r) infinite; }
+.caen b { display: block; width: 100%; height: 100%; background: url(../../assets/img/k-naranja.svg) center / contain no-repeat; animation: mecer var(--b) ease-in-out var(--r) infinite alternate; }
+.caen .v b { background-image: url(../../assets/img/k-verde.svg); animation-direction: alternate-reverse; }
+@keyframes caer { from { transform: translateY(-80px); } to { transform: translateY(calc(100vh + 80px)); } }
+@keyframes mecer { 0% { transform: translateX(-26px) rotate(-55deg) rotateY(0); } 50% { transform: translateX(0) rotate(10deg) rotateY(62deg); } 100% { transform: translateX(26px) rotate(65deg) rotateY(0); } }
+@media (max-width: 700px) { .caen i:nth-child(n + 9) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .con-hojas .caen { display: none; } }
+@media print { .con-hojas .caen { display: none; } }

@@ -858,6 +858,7 @@ function render() {
   const esGato = !!(actual && actual.especie === 'gato');
   $('#logo').src = $('#logo-pie').src = esGato ? 'assets/logo-kume-verde.png' : 'assets/logo-kume.png';
   document.body.classList.toggle('gato', esGato);
+  document.body.classList.toggle('con-hojas', ['inicio', 'ingreso', 'crear', 'bienvenida'].includes(v) || f === V.inicio); // los logos que caen: solo en la entrada
   menu();
   if (f.listo) f.listo();
   scrollTo(0, 0);
