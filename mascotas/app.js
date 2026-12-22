@@ -388,7 +388,8 @@ V.documento = () => {
     <button type="button" class="boton secundario" id="bajar">Bajar imagen para compartir</button>
     <button type="button" class="boton secundario" id="otro">${dni ? 'Ver el pasaporte' : 'Ver el DNI'}</button>
   </div>
-  <div id="hojas" class="hojas ${S.docTipo}"></div>`;
+  <div id="hojas" class="hojas ${S.docTipo}"></div>
+  <style>@page { size: A4 ${dni ? 'portrait' : 'landscape'}; margin: ${dni ? 12 : 10}mm; }</style>`;
 };
 V.documento.ancho = true;
 V.documento.listo = () => {

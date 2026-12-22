@@ -147,7 +147,6 @@ fieldset.opciones.lista label { display: flex; margin: 0 0 10px; padding: 12px 1
 .hojas.pasaporte figure:nth-child(2) img { width: 460px !important; }
 .hojas figcaption { font-size: 13px; color: var(--gris); margin-top: 6px; }
 @media print {
-  @page { size: A4; margin: 12mm; }
   body { background: #fff; }
   .barra, .pie, .no-imprimir, .aviso, .hojas figcaption { display: none !important; }
   main { padding: 0; max-width: none; }
@@ -277,3 +276,10 @@ th { background: var(--gris-cl); color: var(--negro); }
 .zona-peligro summary { cursor: pointer; }
 .ficha h1 span:not(.nombre) { display: block; }
 @media (max-width: 560px) { .botones .boton { width: 100%; text-align: center; } }
+
+/* Impresión: solo el documento, a medida real (la hoja la define la pantalla del documento) */
+@media print {
+  body > :not(#vista), #vista > :not(#hojas) { display: none !important; }
+  body, #vista { background: #fff; min-height: 0; margin: 0; }
+  .hojas, .hojas figure { margin: 0; }
+}
