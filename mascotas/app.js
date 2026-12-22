@@ -58,6 +58,17 @@ function menu() {
 // ---------- vistas ----------
 const V = {};
 
+// ---------- clave (en el demo no se guarda ni se compara: sirve cualquiera) ----------
+const campoClave = (id, texto, auto = 'new-password') => `<label for="${id}">${texto}</label>
+    <div class="clave"><input id="${id}" type="password" required ${auto === 'new-password' ? 'minlength="8"' : ''} maxlength="72" autocomplete="${auto}"><button type="button" class="ver" data-ver="${id}" aria-label="Mostrar la clave">Ver</button></div>`;
+const clavesNuevas = () => campoClave('k-nueva', 'Elija una clave <span class="opc">(8 caracteres o más)</span>') + campoClave('k-otra', 'Repita la clave');
+const notaClave = '<p class="nota-demo">En este demo sirve cualquier clave y no se guarda. No ponga una que use de verdad.</p>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ver]'); if (!b) return;
+  const i = document.getElementById(b.dataset.ver), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver';
+});
+function clavesIguales() { const a = $('#k-nueva'), b = $('#k-otra'); b.setCustomValidity(a.value === b.value ? '' : 'Las dos claves tienen que ser iguales.'); return b.reportValidity(); }
+
 V.inicio = () => `
   <section class="hero">
     <p class="volanta">Para perros y gatos</p>
@@ -67,12 +78,16 @@ V.inicio = () => `
   </section>
   ${flashHTML()}
   <form class="tarjeta" id="f-ingreso">
-    <h2>Ingresar o crear su cuenta</h2>
-    <p class="chico">No hace falta contraseña: le enviamos un enlace a su correo.</p>
+    <h2>Ingresar a su cuenta</h2>
     <label for="email">Su correo electrónico</label>
     <input id="email" type="email" required placeholder="nombre@correo.com" value="sandra@ejemplo.com">
-    <button class="boton" type="submit">Enviarme el enlace</button>
+    ${campoClave('clave', 'Su clave', 'current-password')}
+    <p class="chico olvido"><button type="button" class="link" id="olvido">Olvidé mi clave</button></p>
+    <button class="boton" type="submit">Ingresar</button>
+    <p class="chico centrado" style="margin:18px 0 8px">¿Es la primera vez?</p>
+    <button class="boton secundario" type="button" id="crear" style="width:100%">Crear mi cuenta</button>
   </form>
+  ${notaClave}
   <p class="centrado chico">O, para ir directo: <button type="button" class="link" id="atajo-cuenta">entrar con la cuenta de prueba (Goyo y Francesca)</button></p>
   <section class="pasos">
     <div><b>1</b><p>Cree la ficha con la foto y lo que lo hace único.</p></div>
@@ -80,11 +95,21 @@ V.inicio = () => `
     <div><b>3</b><p>Si se pierde, active «Me perdí» y quien lo encuentre le avisa.</p></div>
   </section>`;
 V.inicio.listo = () => {
+  const correoOk = () => { const i = $('#email'); if (!i.value.trim()) { i.reportValidity(); return ''; } return i.reportValidity() ? i.value.trim().toLowerCase() : ''; };
   $('#f-ingreso').addEventListener('submit', e => {
-    e.preventDefault();
-    const email = $('#email').value.trim().toLowerCase();
-    S.correo = { para: email, asunto: 'Su cuenta de küme', titulo: 'Le damos la bienvenida a küme', texto: ['Para crear su cuenta y cargar la ficha de su mascota, toque el botón.'], boton: 'Ingresar', accion: 'bienvenida', nota: 'El enlace vale por 30 minutos y se usa una sola vez. Si usted no lo pidió, ignore este correo: no pasa nada.' };
-    S.emailNuevo = email;
+    e.preventDefault(); const email = correoOk(); if (!email) return;
+    S.usuario = { email, nombre: 'Sandra', localidad: 'CABA', novedades: true };
+    if (S.pendiente) { ir('activar'); return; }
+    ir('panel');
+  });
+  $('#crear').addEventListener('click', () => {
+    const email = correoOk(); if (!email) return; S.emailNuevo = email;
+    S.correo = { para: email, asunto: 'Confirme su correo para crear su cuenta de küme', titulo: 'Le damos la bienvenida a küme', texto: ['Para confirmar que este correo es suyo y elegir su clave, toque el botón.'], boton: 'Confirmar mi correo', accion: 'bienvenida', nota: 'El enlace vale por 30 minutos y se usa una sola vez. Si usted no lo pidió, ignore este correo: no pasa nada.' };
+    ir('correo');
+  });
+  $('#olvido').addEventListener('click', () => {
+    const email = correoOk(); if (!email) return;
+    S.correo = { para: email, asunto: 'Elija una clave nueva', titulo: '¿Olvidó su clave?', texto: ['No pasa nada. Toque el botón y elija una nueva.'], boton: 'Elegir una clave nueva', accion: 'clave', nota: 'El enlace vale por 30 minutos y se usa una sola vez. Si usted no lo pidió, ignore este correo: su clave sigue siendo la misma.' };
     ir('correo');
   });
   $('#atajo-cuenta').addEventListener('click', () => { S.usuario = { email: 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true }; ir('panel'); });
@@ -115,20 +140,33 @@ V.correo.listo = () => {
 V.bienvenida = () => `
   <form class="tarjeta" id="f-bien">
     <h1>Le damos la bienvenida</h1>
-    <p class="chico">Ingresó con <b>${esc(S.emailNuevo || 'sandra@ejemplo.com')}</b>. Faltan dos datos y empezamos.</p>
+    <p class="chico">Su correo es <b>${esc(S.emailNuevo || 'sandra@ejemplo.com')}</b>. Elija su clave y empezamos.</p>
     <label for="nombre">Su nombre</label><input id="nombre" required maxlength="80" value="Sandra">
     <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" value="CABA">
+    ${clavesNuevas()}
     <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la <a href="#privacidad" target="_blank">política de privacidad</a>.</span></label>
     <label class="check"><input type="checkbox" id="novedades"> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
     <button class="boton" type="submit">Crear mi cuenta</button>
-  </form>`;
-V.bienvenida.listo = () => $('#f-bien').addEventListener('submit', e => {
-  e.preventDefault();
+  </form>
+  ${notaClave}`;
+V.clave = () => `
+  <form class="tarjeta" id="f-clave">
+    <h1>Elija una clave nueva</h1>
+    ${clavesNuevas()}
+    <button class="boton" type="submit">Guardar la clave</button>
+  </form>
+  ${notaClave}`;
+V.clave.listo = () => {
+  $('#k-otra').addEventListener('input', e => e.target.setCustomValidity(''));
+  $('#f-clave').addEventListener('submit', e => { e.preventDefault(); if (!clavesIguales()) return; flash = ['ok', 'Listo: ya puede ingresar con su clave nueva.']; ir('inicio'); });
+};
+V.bienvenida.listo = () => { $('#k-otra').addEventListener('input', e => e.target.setCustomValidity('')); $('#f-bien').addEventListener('submit', e => {
+  e.preventDefault(); if (!clavesIguales()) return;
   S.usuario = { email: S.emailNuevo || 'sandra@ejemplo.com', nombre: $('#nombre').value.trim() || 'Sandra', localidad: $('#localidad').value.trim(), novedades: $('#novedades').checked, nueva: true };
   if (S.pendiente) { ir('activar'); return; }
   flash = ['ok', '¡Listo! Ya puede cargar a su primera mascota (o ver a Goyo y Francesca, que dejamos de ejemplo).'];
   ir('panel');
-});
+}); };
 
 function requiereCuenta() { if (!S.usuario) { S.usuario = { email: 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true }; } }
 
@@ -348,7 +386,7 @@ V.medalla = () => {
     <p class="chico">Si encontró a un perro o gato con esta medalla, todavía no tiene una ficha cargada. Una veterinaria cercana puede ayudarle a buscar a su familia.</p>
   </div></main></div>`;
 };
-V.medalla.listo = () => { const b = $('#activar'); if (b) b.addEventListener('click', () => { if (!S.usuario) { S.pendiente = S.medallaEscaneada; flash = ['ok', `Para activar la medalla ${S.pendiente}, ingrese con su correo. Si no tiene cuenta, se crea en el momento.`]; ir('inicio'); } else ir('activar'); }); };
+V.medalla.listo = () => { const b = $('#activar'); if (b) b.addEventListener('click', () => { if (!S.usuario) { S.pendiente = S.medallaEscaneada; flash = ['ok', `Para activar la medalla ${S.pendiente}, ingrese a su cuenta. Si todavía no tiene, créela en el momento.`]; ir('inicio'); } else ir('activar'); }); };
 
 V.activar = () => {
   requiereCuenta();
@@ -580,6 +618,14 @@ V.cuenta = () => {
     <label class="check"><input type="checkbox" id="c-nov" ${u.novedades ? 'checked' : ''}> <span>Quiero recibir novedades de küme por correo.</span></label>
     <button class="boton" type="submit">Guardar los cambios</button>
   </form>
+  <details class="tarjeta cambiar-clave">
+    <summary>Cambiar mi clave</summary>
+    <form id="f-cambio">
+      ${campoClave('k-actual', 'Su clave actual', 'current-password')}
+      ${clavesNuevas()}
+      <button class="boton" type="submit">Cambiar la clave</button>
+    </form>
+  </details>
   <section class="tarjeta">
     <h2>Resumen</h2>
     <dl class="resumen">
@@ -603,6 +649,8 @@ V.cuenta.listo = () => {
     Object.assign(S.usuario, { nombre, localidad: $('#c-loc').value.trim(), novedades: $('#c-nov').checked });
     flash = ['ok', 'Guardamos los cambios de su cuenta.']; render();
   });
+  $('#k-otra').addEventListener('input', e => e.target.setCustomValidity(''));
+  $('#f-cambio').addEventListener('submit', e => { e.preventDefault(); if (!clavesIguales()) return; flash = ['ok', 'Cambiamos su clave.']; render(); });
   $('#salir').addEventListener('click', () => { S.usuario = null; flash = ['ok', 'Cerró la sesión.']; ir('inicio'); });
   $('#c-seguro').addEventListener('change', e => { $('#c-borrar').disabled = !e.target.checked; });
   $('#c-borrar').addEventListener('click', () => {
@@ -619,7 +667,7 @@ V.privacidad = () => `<div class="titulo-fila"><h1>Política de privacidad</h1><
   <article class="tarjeta legal">
     <p class="intro">Guardamos lo justo para que su mascota tenga su ficha y pueda volver a casa si se pierde.</p>
     <ul>
-      <li><b>Obligatorio:</b> su correo y su nombre, y de la mascota, el nombre y si es perro o gato. Sin eso no hay ficha, y si el correo está mal no podemos avisarle.</li>
+      <li><b>Obligatorio:</b> su correo, su nombre y una clave, y de la mascota, el nombre y si es perro o gato. Sin eso no hay ficha, y si el correo está mal no podemos avisarle.</li>
       <li><b>Optativo:</b> todo lo demás, incluidas su localidad, la foto y las novedades de küme por correo.</li>
       <li><b>Quien escanea el QR</b> ve la ficha de la mascota con lo que usted cargó. No ve su nombre, su correo ni su localidad.</li>
       <li><b>Si alguien la encuentra,</b> deja su teléfono y, si quiere, su nombre y un mensaje. Eso le llega a usted por correo.</li>
