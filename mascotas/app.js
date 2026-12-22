@@ -419,15 +419,15 @@ V.calculadora.listo = () => {
     const mal = !(kg > 0) ? 'Escriba el peso para ver la ración.' : kg > tope ? `Revise el peso: puede ser de hasta ${tope} kg.` : '';
     $('#r-error').hidden = !mal; $('#r-error').textContent = mal; $('#r-res').hidden = !!mal;
     if (mal) return;
-    const g = gramosPorDia(m.especie, kg, et, ri), veces = et === 'cachorro' ? 3 : 2;
+    const g = gramosPorDia(m.especie, kg, et, ri), veces = et === 'cachorro' ? 3 : 2, bo = t.bolsa(et);
     $('#r-res').innerHTML = `<div class="calc-num">
         <p>${esc(m.nombre)} come</p>
         <p class="calc-g"><b>${numero(g)}</b> g por día</p>
         <p>En ${veces} comidas de ${numero(Math.round(g / veces))} g.</p>
         ${RACION.ejemplo ? '<p class="calc-ej">Ejemplo</p>' : ''}
       </div>
-      <div class="calc-prod"><img src="${t.foto}" alt="Bolsa de ${t.producto}">
-        <div><h2>${t.producto}</h2><dl>${t.bolsas.map(b => `<dt>Bolsa de ${numero(b)} kg</dt><dd>${dura(b, g) === 1 ? '1 día' : numero(dura(b, g)) + ' días'}</dd>`).join('')}</dl></div></div>`;
+      <div class="calc-prod"><img src="${bo.foto}" alt="Bolsa de ${t.producto}${bo.tipo ? ', ' + bo.tipo.toLowerCase() : ''}">
+        <div><h2>${t.producto}</h2>${bo.tipo ? `<p class="calc-tipo">${bo.tipo}</p>` : ''}<dl>${t.bolsas.map(b => `<dt>Bolsa de ${numero(b)} kg</dt><dd>${dura(b, g) === 1 ? '1 día' : numero(dura(b, g)) + ' días'}</dd>`).join('')}</dl></div></div>`;
   };
   $('#r-masc').addEventListener('change', e => { S.racionId = +e.target.value; render(); });
   f.addEventListener('input', e => { if (e.target.id !== 'r-masc') calcular(); });

@@ -7,13 +7,16 @@
 window.RACION = {
   ejemplo: true,
   perro: {
-    producto: 'küme Perros', foto: '../assets/img/pack-perros.webp', bolsas: [3, 15],
+    producto: 'küme Perros', bolsas: [3, 15],
+    // qué bolsa se muestra: cachorro, mordida pequeña; adulto y mayor, croqueta standard
+    bolsa: edad => edad === 'cachorro' ? { foto: 'assets/bolsa-perros-mordida-pequena.webp', tipo: 'Mordida pequeña' } : { foto: 'assets/bolsa-perros-standard.webp', tipo: 'Croqueta standard' },
     tramos: [[5, 100], [10, 200], [20, 300], [30, 400], [45, 500], [Infinity, 600]],
     edad: { cachorro: 50, adulto: 0, mayor: -10 },
     actividad: { tranquila: -10, normal: 0, intensa: 20 },
   },
   gato: {
-    producto: 'küme Gatos', foto: '../assets/img/pack-gatos.webp', bolsas: [1.5, 10],
+    producto: 'küme Gatos', bolsas: [1.5, 10],
+    bolsa: () => ({ foto: '../assets/img/pack-gatos.webp', tipo: '' }),
     tramos: [[3, 40], [5, 60], [7, 80], [Infinity, 100]],
     edad: { cachorro: 50, adulto: 0, mayor: -10 },
     actividad: { tranquila: -10, normal: 0, intensa: 20 },

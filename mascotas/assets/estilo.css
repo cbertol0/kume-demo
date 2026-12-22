@@ -206,3 +206,4 @@ input[type=number], select { width: 100%; font: inherit; font-size: 16px; paddin
 .t-racion td { white-space: normal; padding: 6px 10px; }
 .t-racion .celda { width: 92px; padding: 7px 9px; }
 @media (max-width: 480px) { .barra { padding: 12px 14px; gap: 10px; } .barra nav { gap: 12px; flex-wrap: nowrap; } .barra nav a { font-size: 13px; white-space: nowrap; } }
+.calc-tipo { margin: -4px 0 12px; font-size: 15px; }
