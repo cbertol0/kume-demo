@@ -234,9 +234,24 @@ V.mascota = () => {
     <textarea id="m-msj" maxlength="300" rows="3" placeholder="Es miedoso: acérquese despacio y háblele bajito.">${esc(m.mensaje)}</textarea>
     <p class="chico">No ponga su dirección ni su teléfono: quien lo encuentre le escribe por el botón «Avisar a mi familia» y a usted le llega por correo.</p>
     <button class="boton" type="submit">Guardar</button>
-  </form>`;
+  </form>
+  ${S.editar ? `<details class="tarjeta zona-peligro">
+    <summary>Quitar a ${esc(m.nombre)} de mi cuenta</summary>
+    <p>Se borran su ficha, su foto, su DNI y su pasaporte, y su QR deja de funcionar. Si tiene una medalla, queda libre para otra mascota. No se puede deshacer.</p>
+    <label class="check"><input type="checkbox" id="m-seguro"> <span>Entiendo que se borra la ficha de ${esc(m.nombre)}.</span></label>
+    <button class="boton alerta" id="m-quitar" type="button" disabled>Quitar a ${esc(m.nombre)}</button>
+  </details>` : ''}`;
 };
 V.mascota.listo = () => {
+  if (S.editar) {
+    $('#m-seguro').addEventListener('change', e => { $('#m-quitar').disabled = !e.target.checked; });
+    $('#m-quitar').addEventListener('click', () => {
+      const m = mascota(S.editar);
+      S.mascotas = S.mascotas.filter(x => x !== m);
+      S.medallas.forEach(x => { if (x.mascota === m.id) x.mascota = null; });
+      S.editar = null; flash = ['ok', `Quitamos la ficha de ${m.nombre} de su cuenta.`]; ir('panel');
+    });
+  }
   recorte = null;
   const input = $('#m-foto'), caja = $('#recorte'), lienzo = caja.querySelector('canvas'), g = lienzo.getContext('2d'), zoom = caja.querySelector('input[type=range]');
   let img = null, escMin = 1, esc2 = 1, ox = 0, oy = 0, L = 300;
@@ -285,8 +300,9 @@ V.mascota.listo = () => {
 };
 
 // ---------- ficha pública (lo que ve quien escanea el QR) ----------
+const sinMascotas = `<div class="tarjeta centrado"><h1>Todavía no hay mascotas</h1><p>Cargue a la primera y acá va a ver su ficha, su DNI, su pasaporte y cuánto come.</p><a class="boton" href="#panel">Ir a mis mascotas</a></div>`;
 V.ficha = () => {
-  const m = mascota(S.ver) || S.mascotas[0]; if (!m) return '<p>No hay mascotas.</p>';
+  const m = mascota(S.ver) || S.mascotas[0]; if (!m) return sinMascotas;
   const campos = [['Color de pelo', m.pelo], ['Característica distintiva', m.senas], ['Actividades diarias', m.actividades], ['Le gusta', m.leGusta], ['No le gusta', m.noLeGusta], ['Plato favorito', m.plato]].filter(c => c[1]);
   return `<p class="nota-demo">Esto es lo que ve quien escanea el QR de ${esc(m.nombre)} con su celular. ${m.perdido ? '' : 'Para ver el aviso de perdido, active «Me perdí» desde «Mis mascotas».'}</p>
   <div class="celu"><div class="celu-cab">kume.com.ar/M/${esc(m.codigo.toUpperCase())}</div><main>
@@ -307,7 +323,7 @@ V.ficha = () => {
   </form>
   <p class="ficha-pie">Ficha creada con küme. Haga la de su mascota.</p></main></div>`;
 };
-V.ficha.listo = () => $('#f-avisar').addEventListener('submit', e => {
+V.ficha.listo = () => $('#f-avisar')?.addEventListener('submit', e => {
   e.preventDefault(); const m = mascota(S.ver) || S.mascotas[0]; S.avisos++;
   S.correo = { para: S.usuario ? S.usuario.email : 'marta@ejemplo.com', asunto: `Aviso por ${m.nombre}: alguien escaneó su medalla`, titulo: `Hay novedades de ${m.nombre}`,
     texto: [`Alguien escaneó la medalla de ${m.nombre} y le dejó este aviso:`, `Nombre: ${$('#a-nombre').value || 'no lo dejó'}\nTeléfono: ${$('#a-tel').value}\nMensaje: ${$('#a-msj').value}`, `Le recomendamos comunicarse cuanto antes. Si ${m.nombre} ya está con usted, recuerde desactivar «Me perdí» en su cuenta.`],
@@ -358,7 +374,7 @@ V.activar.listo = () => { const f = $('#f-activar'); if (f) f.addEventListener('
 
 // ---------- DNI y pasaporte (el mismo dibujo que el sitio real) ----------
 V.documento = () => {
-  const m = mascota(S.docId) || S.mascotas[0]; if (!m) return '';
+  const m = mascota(S.docId) || S.mascotas[0]; if (!m) return sinMascotas;
   const dni = S.docTipo === 'dni', titulo = (dni ? 'DNI küme de ' : 'Pasaporte küme de ') + m.nombre;
   const [a, mm, d] = (m.nac || '').split('-');
   window.DOC = { tipo: S.docTipo, nombre: m.nombre, apellido: m.apellido || '', especie: m.especie || 'perro', especieTxt: especieTxt(m),
@@ -376,6 +392,7 @@ V.documento = () => {
 };
 V.documento.ancho = true;
 V.documento.listo = () => {
+  if (!S.mascotas.length) return;
   $('#otro').addEventListener('click', () => { S.docTipo = S.docTipo === 'dni' ? 'pasaporte' : 'dni'; render(); });
   const s = document.createElement('script'); s.src = 'assets/documentos.js?v=' + Date.now();
   const h = $('#hojas-script'); h.innerHTML = ''; h.appendChild(s);
@@ -392,7 +409,7 @@ const dura = (bolsa, g) => Math.floor(bolsa * 1000 / g);
 
 V.calculadora = () => {
   requiereCuenta();
-  const m = mascota(S.racionId) || S.mascotas[0]; if (!m) return '<p>Primero cargue a su mascota.</p>';
+  const m = mascota(S.racionId) || S.mascotas[0]; if (!m) return sinMascotas;
   const op = (n, o, el) => Object.entries(o).map(([k, t]) => `<label><input type="radio" name="${n}" value="${k}" ${k === el ? 'checked' : ''}><span>${t}</span></label>`).join('');
   return `<h1>¿Cuánto come por día?</h1>
   ${RACION.ejemplo ? '<p class="nota-demo"><b>Números de ejemplo.</b> Muestran cómo funciona, pero todavía no son los de küme: no los use para alimentar a su mascota.</p>' : ''}
@@ -413,6 +430,7 @@ V.calculadora = () => {
 };
 V.calculadora.ancho = true;
 V.calculadora.listo = () => {
+  if (!S.mascotas.length) return;
   const f = $('#f-racion'); if (!f) return;
   const m = mascota(+$('#r-masc').value), t = RACION[m.especie || 'perro'];
   const calcular = () => {
