@@ -92,7 +92,10 @@ V.inicio = () => `
     <p class="volanta">Para perros y gatos</p>
     <h1>Su mascota, con los papeles en regla</h1>
     <p class="bajada">Con su foto, su nombre y todas sus mañas.</p>
-    <img class="dni-muestra" src="assets/dni-ejemplo.webp" width="1000" height="631" alt="DNI küme de Goyo, un teckel de pelo duro">
+    <div class="dni-muestra"><div class="dni-gira">
+      <img src="assets/dni-ejemplo.webp" width="1000" height="631" alt="DNI küme de Goyo, un teckel de pelo duro">
+      <img src="assets/dni-ejemplo-gato.webp" width="1000" height="631" alt="DNI küme de Francesca, una gata blanca, negra y naranja">
+    </div></div>
     <ul class="trio">
       <li><span class="cuadro"><img src="assets/pasaporte-ejemplo.webp" width="420" height="597" alt=""></span><b>Su pasaporte</b><span>Con los destinos que usted elija</span></li>
       <li><span class="cuadro"><span class="qr-muestra">${qrSVG(qrTexto(JSON.parse(INICIALES)[0].codigo))}</span></span><b>Su QR</b><span>Si se pierde, le avisan a usted</span></li>
