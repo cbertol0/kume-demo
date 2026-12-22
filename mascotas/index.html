@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>küme · Demo de fichas de mascotas</title>
-<meta name="claude:search" content="Demo navegable del registro de mascotas de küme: cuenta con ingreso por correo, ficha de cada perro o gato con foto encuadrable, QR, DNI y pasaporte de fantasía, modo Me perdí, activación de medallas y panel de administración. Los datos son de prueba y no se guardan.">
-<link rel="stylesheet" href="assets/estilo.css">
+<meta name="claude:search" content="Demo navegable del registro de mascotas de küme: cuenta con ingreso por correo, ficha de cada perro o gato con foto encuadrable, QR, DNI y pasaporte de fantasía, modo Me perdí, calculadora de ración con números de ejemplo, activación de medallas y panel de administración. Los datos son de prueba y no se guardan.">
+<link rel="stylesheet" href="assets/estilo.css?v=2">
 <style>
 @font-face { font-family: kHelv; src: url(assets/fonts/helvetica.woff2) format('woff2'); font-weight: 400; }
 @font-face { font-family: kHelv; src: url(assets/fonts/helvetica-bold.woff2) format('woff2'); font-weight: 700; }
@@ -36,8 +36,9 @@
   <nav id="atajos">
     <button data-ir="inicio">1. Portada</button>
     <button data-ir="panel">2. Mis mascotas</button>
-    <button data-ir="medalla">3. Escanear una medalla</button>
-    <button data-ir="admin">4. Panel de Sandra</button>
+    <button data-ir="calculadora">3. Calculadora</button>
+    <button data-ir="medalla">4. Escanear una medalla</button>
+    <button data-ir="admin">5. Panel de Sandra</button>
   </nav>
 </div>
 <header class="barra">
@@ -52,6 +53,7 @@
 <div id="hojas-script"></div>
 <script src="assets/qrcode.js"></script>
 <script src="assets/arte.js"></script>
-<script src="app.js"></script>
+<script src="assets/racion.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

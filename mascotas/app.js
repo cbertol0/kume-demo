@@ -9,7 +9,7 @@ const S = {
   ],
   medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
   lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
-  avisos: 0, sigId: 3, correo: null, editar: null, ver: null, medallaEscaneada: null, pendiente: null, docTipo: 'dni', docId: 1,
+  avisos: 0, sigId: 3, correo: null, editar: null, ver: null, medallaEscaneada: null, pendiente: null, docTipo: 'dni', docId: 1, racionId: null,
 };
 const CLIENTES = [ // ejemplo para el panel de Sandra
   ['10/12/2026', 'Mariana', 'mariana@ejemplo.com', 'CABA', 1, 0, 'Sí'],
@@ -49,7 +49,7 @@ let flash = null;
 const flashHTML = () => { const f = flash; flash = null; return f ? `<p class="aviso ${f[0]}" role="status">${esc(f[1])}</p>` : ''; };
 
 function menu() {
-  $('#menu').innerHTML = S.usuario ? `<a href="#panel">Mis mascotas</a><a href="#cuenta">Mi cuenta</a>` : `<a href="#inicio">Ingresar</a>`;
+  $('#menu').innerHTML = S.usuario ? `<a href="#panel">Mis mascotas</a><a href="#calculadora">Calculadora</a><a href="#cuenta">Mi cuenta</a>` : `<a href="#inicio">Ingresar</a>`;
   const v = (location.hash || '#inicio').slice(1);
   document.querySelectorAll('#atajos button').forEach(b => b.setAttribute('aria-current', String(b.dataset.ir === v)));
 }
@@ -146,6 +146,7 @@ V.panel = () => {
         <div class="documentos">
           <button class="boton secundario" data-doc="dni" data-id="${m.id}">DNI küme</button>
           <button class="boton secundario" data-doc="pasaporte" data-id="${m.id}">Pasaporte küme</button>
+          <button class="boton secundario" data-racion="${m.id}">Calcular su ración</button>
         </div>
       </div>
       <div class="qr-caja"><div class="qr">${qrSVG(qrTexto(m.codigo))}</div>
@@ -171,6 +172,7 @@ V.panel.listo = () => {
   document.querySelectorAll('[data-ficha]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); S.ver = +a.dataset.ficha; ir('ficha'); }));
   document.querySelectorAll('[data-editar]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); S.editar = +a.dataset.editar; ir('mascota'); }));
   document.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', () => { S.docTipo = b.dataset.doc; S.docId = +b.dataset.id; ir('documento'); }));
+  document.querySelectorAll('[data-racion]').forEach(b => b.addEventListener('click', () => { S.racionId = +b.dataset.racion; ir('calculadora'); }));
   document.querySelectorAll('[data-bajarqr]').forEach(b => b.addEventListener('click', () => {
     const m = mascota(+b.closest('article').querySelector('[data-ficha]').dataset.ficha);
     bajar(new Blob([qrSVG(qrTexto(m.codigo))], { type: 'image/svg+xml' }), 'QR ' + m.nombre + ' kume.svg');
@@ -377,6 +379,76 @@ V.documento.listo = () => {
   const h = $('#hojas-script'); h.innerHTML = ''; h.appendChild(s);
 };
 
+// ---------- calculadora de ración (los números están en assets/racion.js) ----------
+const ETAPAS = { cachorro: 'Cachorro', adulto: 'Adulto', mayor: 'Mayor' };
+const RITMOS = { tranquila: 'Tranquila', normal: 'Normal', intensa: 'Intensa' };
+const RITMO_TXT = { tranquila: 'Duerme mucho y sale poco.', normal: 'Pasea y juega todos los días.', intensa: 'Corre, entrena o trabaja.' };
+const numero = n => n.toLocaleString('es-AR');
+const meses = f => { const a = new Date(f + 'T12:00'), h = new Date(); return (h.getFullYear() - a.getFullYear()) * 12 + h.getMonth() - a.getMonth(); };
+const etapaDe = m => !m.nac ? 'adulto' : meses(m.nac) < 12 ? 'cachorro' : meses(m.nac) >= (m.especie === 'gato' ? 120 : 96) ? 'mayor' : 'adulto';
+const dura = (bolsa, g) => Math.floor(bolsa * 1000 / g);
+
+V.calculadora = () => {
+  requiereCuenta();
+  const m = mascota(S.racionId) || S.mascotas[0]; if (!m) return '<p>Primero cargue a su mascota.</p>';
+  const op = (n, o, el) => Object.entries(o).map(([k, t]) => `<label><input type="radio" name="${n}" value="${k}" ${k === el ? 'checked' : ''}><span>${t}</span></label>`).join('');
+  return `<h1>¿Cuánto come por día?</h1>
+  ${RACION.ejemplo ? '<p class="nota-demo"><b>Números de ejemplo.</b> Muestran cómo funciona, pero todavía no son los de küme: no los use para alimentar a su mascota.</p>' : ''}
+  <div class="calc">
+    <form class="tarjeta" id="f-racion">
+      <label for="r-masc">Mascota</label>
+      <select id="r-masc">${S.mascotas.map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${esc(x.nombre)} (${especieTxt(x).toLowerCase()})</option>`).join('')}</select>
+      <label for="r-peso">Peso en kg</label>
+      <input id="r-peso" inputmode="decimal" maxlength="5" autocomplete="off" value="${esc(m.peso)}" aria-describedby="r-error">
+      <p class="calc-error" id="r-error" role="alert" hidden></p>
+      <fieldset class="tramos"><legend>Etapa</legend>${op('etapa', ETAPAS, etapaDe(m))}</fieldset>
+      <fieldset class="tramos"><legend>Actividad</legend>${op('ritmo', RITMOS, 'normal')}</fieldset>
+      <p class="chico" id="r-ritmo"></p>
+    </form>
+    <section class="calc-res" id="r-res" aria-live="polite"></section>
+  </div>
+  <p class="chico centrado">Ante cualquier duda, consulte con su Médico Veterinario.</p>`;
+};
+V.calculadora.ancho = true;
+V.calculadora.listo = () => {
+  const f = $('#f-racion'); if (!f) return;
+  const m = mascota(+$('#r-masc').value), t = RACION[m.especie || 'perro'];
+  const calcular = () => {
+    const kg = parseFloat($('#r-peso').value.replace(',', '.')), et = f.etapa.value, ri = f.ritmo.value, tope = m.especie === 'gato' ? 15 : 100;
+    $('#r-ritmo').textContent = RITMO_TXT[ri];
+    const mal = !(kg > 0) ? 'Escriba el peso para ver la ración.' : kg > tope ? `Revise el peso: puede ser de hasta ${tope} kg.` : '';
+    $('#r-error').hidden = !mal; $('#r-error').textContent = mal; $('#r-res').hidden = !!mal;
+    if (mal) return;
+    const g = gramosPorDia(m.especie, kg, et, ri), veces = et === 'cachorro' ? 3 : 2;
+    $('#r-res').innerHTML = `<div class="calc-num">
+        <p>${esc(m.nombre)} come</p>
+        <p class="calc-g"><b>${numero(g)}</b> g por día</p>
+        <p>En ${veces} comidas de ${numero(Math.round(g / veces))} g.</p>
+        ${RACION.ejemplo ? '<p class="calc-ej">Ejemplo</p>' : ''}
+      </div>
+      <div class="calc-prod"><img src="${t.foto}" alt="Bolsa de ${t.producto}">
+        <div><h2>${t.producto}</h2><dl>${t.bolsas.map(b => `<dt>Bolsa de ${numero(b)} kg</dt><dd>${dura(b, g) === 1 ? '1 día' : numero(dura(b, g)) + ' días'}</dd>`).join('')}</dl></div></div>`;
+  };
+  $('#r-masc').addEventListener('change', e => { S.racionId = +e.target.value; render(); });
+  f.addEventListener('input', e => { if (e.target.id !== 'r-masc') calcular(); });
+  f.addEventListener('submit', e => e.preventDefault());
+  calcular();
+};
+
+// tablas editables para el panel de Sandra
+const tablaRacion = esp => {
+  const t = RACION[esp], inp = (ruta, v, et) => `<input type="number" class="celda" data-ruta="${esp}.${ruta}" value="${v}" aria-label="${et}">`;
+  const desde = i => i ? t.tramos[i - 1][0] : 0;
+  return `<div class="tarjeta"><h2>${t.producto}</h2>
+    <table class="t-racion"><thead><tr><th>Peso</th><th>Gramos por día</th></tr></thead><tbody>
+    ${t.tramos.map((x, i) => { const n = x[0] === Infinity ? `Más de ${numero(desde(i))} kg` : i ? `De ${numero(desde(i))} a ${numero(x[0])} kg` : `Hasta ${numero(x[0])} kg`; return `<tr><td>${n}</td><td>${inp('tramos.' + i + '.1', x[1], t.producto + ', ' + n + ', gramos por día')}</td></tr>`; }).join('')}
+    </tbody></table>
+    <table class="t-racion"><thead><tr><th>Se suma o se resta</th><th>%</th></tr></thead><tbody>
+    ${Object.entries(ETAPAS).map(([k, n]) => `<tr><td>${n}</td><td>${inp('edad.' + k, t.edad[k], t.producto + ', ' + n + ', porcentaje')}</td></tr>`).join('')}
+    ${Object.entries(RITMOS).map(([k, n]) => `<tr><td>Actividad ${n.toLowerCase()}</td><td>${inp('actividad.' + k, t.actividad[k], t.producto + ', actividad ' + n.toLowerCase() + ', porcentaje')}</td></tr>`).join('')}
+    </tbody></table></div>`;
+};
+
 // ---------- panel de Sandra ----------
 V.admin = () => {
   const perros = S.mascotas.filter(m => m.especie === 'perro').length, gatos = S.mascotas.filter(m => m.especie === 'gato').length;
@@ -396,7 +468,11 @@ V.admin = () => {
     <div><label for="l-nota">Nota <span class="opc">(optativa)</span></label><input id="l-nota" maxlength="160" placeholder="Via 3D Funes, enero"></div></div>
     <button class="boton" type="submit">Crear lote</button></form>
   <div class="tabla-caja"><table><thead><tr><th>Lote</th><th>Fecha</th><th>Nota</th><th>Medallas</th><th>Activadas</th><th></th></tr></thead>
-  <tbody>${S.lotes.map(l => `<tr><td>${l.id}</td><td>${l.fecha.split('-').reverse().join('/')}</td><td>${esc(l.nota)}</td><td>${l.cantidad}</td><td>${S.medallas.filter(x => x.lote === l.id && x.mascota).length}</td><td><button class="link" data-zip>Bajar para Via 3D (ZIP)</button></td></tr>`).join('')}</tbody></table></div>`;
+  <tbody>${S.lotes.map(l => `<tr><td>${l.id}</td><td>${l.fecha.split('-').reverse().join('/')}</td><td>${esc(l.nota)}</td><td>${l.cantidad}</td><td>${S.medallas.filter(x => x.lote === l.id && x.mascota).length}</td><td><button class="link" data-zip>Bajar para Via 3D (ZIP)</button></td></tr>`).join('')}</tbody></table></div>
+  <h2 class="seccion" id="racion">Calculadora de ración</h2>
+  <p class="nota-demo"><b>Números de ejemplo, para reemplazar por los de küme.</b> Cambie cualquiera y pruebe la calculadora: usa el valor nuevo. En este demo, los cambios se pierden al recargar la página.</p>
+  <div class="dos">${tablaRacion('perro')}${tablaRacion('gato')}</div>
+  <p class="botones"><button class="boton" type="button" id="probar-racion">Probar la calculadora</button></p>`;
 };
 V.admin.ancho = true;
 V.admin.listo = () => {
@@ -406,6 +482,12 @@ V.admin.listo = () => {
     bajar(new Blob(['\ufeffCorreo;Nombre;Localidad;Acepta novedades;Mascotas;Perros;Gatos;Alta\r\n' + filas.join('\r\n')], { type: 'text/csv' }), 'kume clientes (ejemplo).csv');
   }));
   document.querySelectorAll('[data-zip]').forEach(b => b.addEventListener('click', () => aviso('En el sitio real baja un ZIP con un SVG por medalla, la hoja de prueba y la lista de códigos, listo para mandarle a Pablo.')));
+  document.querySelectorAll('[data-ruta]').forEach(c => c.addEventListener('change', () => {
+    const r = c.dataset.ruta.split('.'), k = r.pop(), obj = r.reduce((o, x) => o[x], RACION), gramos = c.dataset.ruta.includes('tramos'), v = parseFloat(c.value);
+    if (!isFinite(v) || (gramos ? v <= 0 : v <= -100)) { c.value = obj[k]; return aviso(gramos ? 'Los gramos tienen que ser más de cero.' : 'El porcentaje no puede ser menor que -99.'); }
+    obj[k] = v; aviso('Listo: la calculadora ya usa el valor nuevo.');
+  }));
+  $('#probar-racion').addEventListener('click', () => ir('calculadora'));
   $('#f-lote').addEventListener('submit', e => {
     e.preventDefault(); const n = Math.max(1, Math.min(300, +$('#l-cant').value || 1)), id = S.lotes.length + 1;
     S.lotes.push({ id, cantidad: n, nota: $('#l-nota').value.trim(), fecha: hoyISO() });
@@ -425,7 +507,7 @@ function render() {
   const t = $('.toast'); if (t) t.remove();
   const main = $('#vista'); main.className = f.ancho ? 'ancho' : 'angosto';
   main.innerHTML = f();
-  const actual = v === 'ficha' ? mascota(S.ver) : v === 'documento' ? mascota(S.docId) : null;
+  const actual = v === 'ficha' ? mascota(S.ver) : v === 'documento' ? mascota(S.docId) : v === 'calculadora' ? mascota(S.racionId) || S.mascotas[0] : null;
   const esGato = !!(actual && actual.especie === 'gato');
   $('#logo').src = esGato ? 'assets/logo-kume-verde.png' : 'assets/logo-kume.png';
   document.body.classList.toggle('gato', esGato);
