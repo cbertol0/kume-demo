@@ -1,14 +1,15 @@
 /* küme · fichas de mascotas */
 :root {
   --naranja: #ED6E00; --naranja-osc: #C75C00; --verde: #8FD400; --negro: #231F20;
-  --gris: #63666A; --gris-cl: #EBEDED; --linea: #D5D7D7; --fondo: #F7F7F5; --blanco: #fff;
+  --gris: #6B5F55; --gris-cl: #F3E9DB; --linea: #EADFCF; --fondo: #FBF5EC; --blanco: #fff;
+  --suave: #FFE3C7; --suave-osc: #FFD3A6; --vivo: var(--naranja); --vivo-osc: #FF8420; --enlace: #B35200;
   --rojo: #C2261C;
   --letra: Helvetica, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--letra); color: var(--negro); background: var(--fondo); font-size: 16px; line-height: 1.5; }
-a { color: var(--naranja-osc); }
+a { color: var(--enlace); }
 img { max-width: 100%; display: block; }
 h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.5px; text-wrap: balance; }
 h2 { font-size: 20px; line-height: 1.2; margin: 0 0 8px; }
@@ -54,7 +55,7 @@ label.check input { margin-top: 4px; width: 18px; height: 18px; accent-color: va
 .boton.secundario:hover { background: var(--gris-cl); }
 .boton.alerta { background: var(--rojo); }
 .boton.alerta:hover { background: #9E1D15; }
-button.link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--naranja-osc); text-decoration: underline; cursor: pointer; }
+button.link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--enlace); text-decoration: underline; cursor: pointer; }
 button.link.peligro { color: var(--rojo); }
 .botones { display: flex; flex-wrap: wrap; gap: 10px; }
 .botones .boton { margin-top: 0; }
@@ -108,7 +109,7 @@ h2.seccion { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--gr
 .ficha-sub { color: var(--gris); margin: 0 0 14px; }
 .mensaje-perdido { background: #FBE9E7; border-left: 6px solid var(--rojo); padding: 12px 14px; text-align: left; font-weight: 700; }
 .campos { text-align: left; margin: 18px 0 0; display: grid; gap: 12px; }
-.campos dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--naranja-osc); }
+.campos dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--enlace); }
 .campos dd { margin: 0; font-size: 17px; }
 .ficha-pie { text-align: center; font-size: 14px; color: var(--gris); }
 
@@ -217,3 +218,62 @@ input[readonly] { background: var(--fondo); color: var(--gris); }
 .resumen dd { text-align: right; font-weight: 700; }
 .boton:disabled { background: var(--gris-cl); color: var(--gris); cursor: not-allowed; }
 .calc-dura { font-size: 14px; margin: 0 0 6px; }
+
+/* ---------- estilo cálido ----------
+   Letra manuscrita solo para el nombre de la mascota (la misma del DNI); el resto, Helvetica.
+   --suave, --vivo y --enlace pasan a verde cuando se trata de un gato. */
+.gato, .es-gato { --suave: #E3F5BC; --suave-osc: #D3EC9B; --vivo: var(--verde); --vivo-osc: #A4E31F; --enlace: #4B6F00; }
+.nombre { font-family: kFirma, cursive; font-weight: 700; letter-spacing: 0; overflow-wrap: anywhere; }
+h1 .nombre { font-size: 1.35em; line-height: 1; }
+h2.nombre { font-size: 44px; line-height: 1; }
+.forma { margin: 0 0 12px; }
+
+.boton { border-radius: 10px; background: var(--vivo); color: var(--negro); }
+.boton:hover { background: var(--vivo-osc); }
+.boton.secundario { background: var(--suave); border: 0; padding: 13px 22px; }
+.boton.secundario:hover { background: var(--suave-osc); }
+.boton.alerta { color: var(--blanco); }
+.boton.discreto { background: none; color: var(--rojo); border: 2px solid #E9B9B4; font-size: 15px; padding: 10px; }
+.boton.discreto:hover { background: #FBE9E7; }
+.boton:disabled, .boton:disabled:hover { background: var(--gris-cl); color: var(--gris); }
+.boton:focus-visible, a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--negro); outline-offset: 2px; }
+input[type=email], input[type=text], input:not([type]), input[type=tel], input[type=date], input[type=password], input[type=number], textarea, select { border-radius: 8px; border-color: #D9C9B3; }
+input[type=file]::file-selector-button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; background: var(--suave); padding: 10px 16px; margin-right: 12px; cursor: pointer; }
+input[type=radio], input[type=checkbox] { accent-color: var(--naranja); }
+
+.barra { border-bottom-color: var(--vivo); }
+.volanta { background: var(--suave); border-radius: 6px; font-weight: 700; }
+.bajada { color: var(--gris); }
+.titulo-fila .bajada { margin-top: 6px; }
+.pasos b { background: var(--naranja); color: var(--negro); border-radius: 10px; }
+.aviso { border-left: 0; border-radius: 10px; background: #E3F5BC; }
+.aviso.error { background: #FBE9E7; }
+
+.ficha-mini { border-top: 1px solid var(--linea); }
+.ficha-mini.perdida { border: 2px solid var(--rojo); }
+.documentos { display: grid; grid-template-columns: 1fr 1fr; }
+.documentos .boton { padding: 12px 8px; font-size: 15px; }
+.documentos .boton:last-child { grid-column: 1 / -1; }
+.etiqueta-perdido { border-radius: 6px; }
+
+.ficha { border-top: 1px solid var(--linea); }
+.ficha-foto { border: 0; }
+.campos dt { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.mensaje-perdido { border-left: 0; border-radius: 10px; }
+.banda-perdido { border-radius: 10px; }
+fieldset.opciones.lista label { border-radius: 10px; border-color: #D9C9B3; }
+fieldset.opciones.lista label:has(input:checked) { background: var(--suave); border-color: var(--suave-osc); }
+
+.tramos span { border-color: #D9C9B3; }
+.tramos label:first-of-type span { border-radius: 8px 0 0 8px; }
+.tramos label:last-of-type span { border-radius: 0 8px 8px 0; }
+.tramos input:checked + span { background: var(--suave); color: var(--negro); border-color: var(--suave-osc); }
+.calc-num p .nombre { font-size: 38px; line-height: 1; }
+.gato .calc-num, .calc-num { background: var(--vivo); }
+
+th { background: var(--gris-cl); color: var(--negro); }
+.numeros { border-top: 0; gap: 10px; }
+.numeros div { background: var(--blanco); border: 1px solid var(--linea); padding: 14px; }
+.zona-peligro summary { cursor: pointer; }
+.ficha h1 span:not(.nombre) { display: block; }
+@media (max-width: 560px) { .botones .boton { width: 100%; text-align: center; } }

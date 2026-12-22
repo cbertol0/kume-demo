@@ -28,6 +28,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ir = v => { if (location.hash === '#' + v) render(); else location.hash = v; };
 const mascota = id => S.mascotas.find(m => m.id === id);
 const qrTexto = c => 'HTTPS://KUME.COM.AR/M/' + c.toUpperCase();
+const lista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0] || '';
 function edad(f) {
   if (!f) return '';
   const a = new Date(f + 'T12:00'), h = new Date();
@@ -135,29 +136,30 @@ V.panel = () => {
   requiereCuenta();
   const tarjetas = S.mascotas.map(m => {
     const meds = S.medallas.filter(x => x.mascota === m.id).map(x => x.codigo);
-    return `<article class="ficha-mini ${m.perdido ? 'perdida' : ''}">
+    return `<article class="ficha-mini es-${m.especie} ${m.perdido ? 'perdida' : ''}">
       <img src="${esc(m.foto || 'assets/sin-foto.svg')}" alt="" class="foto">
       <div class="datos">
-        <h2>${esc(m.nombre)}</h2>
+        <h2 class="nombre">${esc(m.nombre)}</h2>
         <p class="chico">${especieTxt(m)}${m.nac ? ' · ' + edad(m.nac) : ''}</p>
+        ${m.forma ? `<p class="forma">Tiene forma de ${esc(m.forma)}.</p>` : ''}
         ${m.perdido ? '<p class="etiqueta-perdido">Me perdí: activo</p>' : ''}
         ${meds.length ? `<p class="chico">Medalla küme: <b>${meds.join(', ')}</b></p>` : ''}
         <div class="acciones"><a href="#" data-ficha="${m.id}">Ver ficha</a><a href="#" data-editar="${m.id}">Editar</a></div>
         <div class="documentos">
-          <button class="boton secundario" data-doc="dni" data-id="${m.id}">DNI küme</button>
-          <button class="boton secundario" data-doc="pasaporte" data-id="${m.id}">Pasaporte küme</button>
-          <button class="boton secundario" data-racion="${m.id}">Calcular su ración</button>
+          <button class="boton secundario" data-doc="dni" data-id="${m.id}">Su DNI</button>
+          <button class="boton secundario" data-doc="pasaporte" data-id="${m.id}">Su pasaporte</button>
+          <button class="boton" data-racion="${m.id}">¿Cuánto come?</button>
         </div>
       </div>
       <div class="qr-caja"><div class="qr">${qrSVG(qrTexto(m.codigo))}</div>
-        <div class="qr-botones"><span class="chico">QR para la medalla o el collar.</span><button type="button" class="link" data-bajarqr>Bajar QR (SVG)</button></div></div>
+        <div class="qr-botones"><span class="chico">Para llevar siempre en el collar.</span><button type="button" class="link" data-bajarqr>Bajar QR (SVG)</button></div></div>
       <div class="perdido-form">${m.perdido
-        ? `<button class="boton secundario" data-perdido="${m.id}">Ya apareció</button>`
-        : `<button class="boton alerta" data-perdido="${m.id}">Se perdió: activar «Me perdí»</button>`}</div>
+        ? `<button class="boton secundario" data-perdido="${m.id}">¡Ya apareció!</button>`
+        : `<button class="boton discreto" data-perdido="${m.id}">¿Se perdió? Active «Me perdí»</button>`}</div>
     </article>`;
   }).join('');
   return `${flashHTML()}
-  <div class="titulo-fila"><h1>Hola, ${esc(S.usuario.nombre)}</h1><button class="boton" id="agregar" style="width:auto;margin:0">+ Agregar mascota</button></div>
+  <div class="titulo-fila"><div><h1>Hola, ${esc(S.usuario.nombre)}</h1>${S.mascotas.length ? `<p class="bajada">Acá ${S.mascotas.length > 1 ? 'están' : 'está'} ${esc(lista(S.mascotas.map(m => m.nombre)))}.</p>` : ''}</div><button class="boton" id="agregar" style="width:auto;margin:0">+ Agregar mascota</button></div>
   <div class="grilla">${tarjetas || '<p>Todavía no cargó ninguna mascota.</p>'}</div>
   <form class="tarjeta vincular" id="f-vincular">
     <h2>¿Tiene una medalla küme?</h2>
@@ -192,7 +194,7 @@ V.mascota = () => {
   const m = S.editar ? mascota(S.editar) : { nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', pelo: '', senas: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
   const ch = (a, b) => a === b ? 'checked' : '';
   return `<form class="tarjeta" id="f-mascota">
-    <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : 'Nueva mascota'}</h1>
+    <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : 'Cuéntenos de su mascota'}</h1>
     <fieldset class="opciones"><legend>Es un…</legend>
       <label><input type="radio" name="especie" value="perro" required ${ch(m.especie, 'perro')}> Perro</label>
       <label><input type="radio" name="especie" value="gato" ${ch(m.especie, 'gato')}> Gato</label></fieldset>
@@ -290,7 +292,7 @@ V.ficha = () => {
   <div class="celu"><div class="celu-cab">kume.com.ar/M/${esc(m.codigo.toUpperCase())}</div><main>
   ${m.perdido ? `<div class="banda-perdido" role="alert"><b>Me perdí</b><span>Mi familia me está buscando. Si me encontró, avísele con el botón de abajo.</span></div>` : ''}
   <article class="ficha"><img class="ficha-foto" src="${esc(m.foto || 'assets/sin-foto.svg')}" alt="Foto de ${esc(m.nombre)}">
-    <h1>Hola, soy ${esc(m.nombre)}${m.apellido ? ` <span class="apellido">${esc(m.apellido)}</span>` : ''}</h1>
+    <h1>Hola, soy <span class="nombre">${esc(m.nombre)}</span>${m.apellido ? ` <span class="apellido">${esc(m.apellido)}</span>` : ''}</h1>
     <p class="ficha-sub">${especieTxt(m)}${m.nac ? ' · ' + edad(m.nac) : ''}</p>
     ${m.perdido && m.mensaje ? `<p class="mensaje-perdido">${esc(m.mensaje)}</p>` : ''}
     ${campos.length ? `<dl class="campos">${campos.map(c => `<dt>${c[0]}</dt><dd>${esc(c[1])}</dd>`).join('')}</dl>` : ''}
@@ -363,7 +365,7 @@ V.documento = () => {
     sexo: m.sexo ? (m.sexo === 'hembra' ? 'Hembra' : 'Macho') : '', nacimiento: m.nac ? `${d}/${mm}/${a}` : '', nacimientoLargo: m.nac ? `${+d} de ${MESES[+mm - 1]} de ${a}` : '', anio: a || '',
     peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', pelo: m.pelo || '', senas: m.senas || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
     codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
-  return `<div class="titulo-fila"><h1>${esc(titulo)}</h1><a href="#panel">Volver a mis mascotas</a></div>
+  return `<div class="titulo-fila"><h1>${dni ? 'El DNI de' : 'El pasaporte de'} <span class="nombre">${esc(m.nombre)}</span></h1><a href="#panel">Volver a mis mascotas</a></div>
   <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'La tapa y las páginas de datos y de sellos (88 × 125 mm cada página), en una hoja A4 apaisada. Los sellos y sus fechas son distintos para cada mascota.'}</p>
   <div class="botones">
     <button type="button" class="boton" id="imprimir">Imprimir</button>
@@ -421,7 +423,7 @@ V.calculadora.listo = () => {
     if (mal) return;
     const g = gramosPorDia(m.especie, kg, et, ri), veces = et === 'cachorro' ? 3 : 2, bo = t.bolsa(et);
     $('#r-res').innerHTML = `<div class="calc-num">
-        <p>${esc(m.nombre)} come</p>
+        <p><span class="nombre">${esc(m.nombre)}</span> come</p>
         <p class="calc-g"><b>${numero(g)}</b> g por día</p>
         <p>En ${veces} comidas de ${numero(Math.round(g / veces))} g.</p>
         ${RACION.ejemplo ? '<p class="calc-ej">Ejemplo</p>' : ''}
@@ -518,7 +520,7 @@ V.cuenta = () => {
     <h2>Resumen</h2>
     <dl class="resumen">
       <dt>Cliente desde</dt><dd>${u.nueva ? hoyISO().split('-').reverse().join('/') : '14/12/2026'}</dd>
-      <dt>Mascotas</dt><dd>${S.mascotas.map(m => esc(m.nombre)).join(', ') || 'Ninguna todavía'}</dd>
+      <dt>Mascotas</dt><dd>${esc(lista(S.mascotas.map(m => m.nombre))) || 'Ninguna todavía'}</dd>
       <dt>Medallas activas</dt><dd>${meds.join(', ') || 'Ninguna todavía'}</dd>
     </dl>
     <button class="boton secundario" id="salir" type="button">Cerrar sesión</button>
