@@ -183,7 +183,7 @@ V.bienvenida = () => `
     <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" >
     ${clavesNuevas()}
     <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la <a href="#privacidad" target="_blank">política de privacidad</a>.</span></label>
-    <label class="check"><input type="checkbox" id="novedades"> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
+    <label class="check"><input type="checkbox" id="novedades"> <span>Quiero que küme salude a mi mascota en su cumpleaños y me mande consejos y novedades por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
     <button class="boton" type="submit">Crear mi cuenta</button>
   </form>
   ${notaClave}`;
@@ -777,7 +777,7 @@ V.cuenta = () => {
       <div><label for="c-nombre">Nombre</label><input id="c-nombre" required maxlength="80" value="${esc(u.nombre)}"></div>
       <div><label for="c-loc">Localidad <span class="opc">(optativo)</span></label><input id="c-loc" maxlength="80" value="${esc(u.localidad)}"></div>
     </div>
-    <label class="check"><input type="checkbox" id="c-nov" ${u.novedades ? 'checked' : ''}> <span>Quiero recibir novedades de küme por correo.</span></label>
+    <label class="check"><input type="checkbox" id="c-nov" ${u.novedades ? 'checked' : ''}> <span>Quiero que küme salude a mi mascota en su cumpleaños y me mande consejos y novedades por correo.</span></label>
     <label class="check"><input type="checkbox" id="c-bolsa" ${u.avisoBolsa ? 'checked' : ''}> <span>Avísenme antes de que se termine la bolsa.</span></label>
     <button class="boton" type="submit">Guardar los cambios</button>
   </form>
