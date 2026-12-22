@@ -619,7 +619,7 @@ function render() {
   main.innerHTML = f();
   const actual = v === 'ficha' ? mascota(S.ver) : v === 'documento' ? mascota(S.docId) : v === 'calculadora' ? mascota(S.racionId) || S.mascotas[0] : null;
   const esGato = !!(actual && actual.especie === 'gato');
-  $('#logo').src = esGato ? 'assets/logo-kume-verde.png' : 'assets/logo-kume.png';
+  $('#logo').src = $('#logo-pie').src = esGato ? 'assets/logo-kume-verde.png' : 'assets/logo-kume.png';
   document.body.classList.toggle('gato', esGato);
   menu();
   if (f.listo) f.listo();

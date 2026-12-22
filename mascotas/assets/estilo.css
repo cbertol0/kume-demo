@@ -299,3 +299,8 @@ th { background: var(--gris-cl); color: var(--negro); }
   .destino .d-lugar { grid-column: 1; } .destino .d-quitar { order: 2; grid-column: 2; }
   .destino .d-poner, .destino .d-fecha { grid-column: 1; justify-self: start; }
 }
+
+/* Pie con logo y bandera */
+.pie-marca { display: flex; justify-content: center; align-items: center; gap: 22px; margin-bottom: 12px; }
+.pie-marca img { width: 148px; height: auto; }
+.pie-marca canvas { display: block; }
