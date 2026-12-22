@@ -4,8 +4,8 @@ const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + Stri
 const S = {
   usuario: null,
   mascotas: [
-    { id: 1, codigo: 'yfyxhg3', nombre: 'Goyo', apellido: 'El Teckel de Pelo Duro', especie: 'perro', sexo: 'macho', nac: '2021-05-14', foto: 'assets/goyo.jpg', peso: '8,2', forma: 'salchicha con pelos y chalequito', pelo: 'Colorado, de pelo duro', senas: 'Es chueco de atrás', actividades: 'Subirse a la mesada, vigilar los cuervos negros, dormir panza arriba y pedir küme', leGusta: 'Los paseos largos', noLeGusta: 'La aspiradora', plato: 'küme perros', perdido: false, mensaje: 'Es amigable pero se asusta con las motos.' },
-    { id: 2, codigo: 'yqzc22k', nombre: 'Luna', apellido: 'Reina del Sillón', especie: 'gato', sexo: 'hembra', nac: '2022-08-20', foto: 'assets/luna.jpg', peso: '4,3', forma: 'pan lactal cuando duerme', pelo: 'Atigrado marrón', senas: 'Antifaz negro y cola rayada', actividades: 'Dormir 18 horas, tirar cosas de la mesa, mirar por la ventana y pedir küme', leGusta: 'El sol de la tarde', noLeGusta: 'Los lunes', plato: 'küme gatos', perdido: false, mensaje: '' },
+    { id: 1, codigo: 'yfyxhg3', nombre: 'Goyo', apellido: 'El Teckel de Pelo Duro', especie: 'perro', sexo: 'macho', nac: '2021-05-14', foto: 'assets/goyo-foto.jpg', peso: '8,2', forma: 'salchicha con pelos y chalequito', pelo: 'Colorado, de pelo duro', senas: 'Es chueco de atrás', actividades: 'Subirse a la mesada, vigilar los cuervos negros, dormir panza arriba y pedir küme', leGusta: 'Los paseos largos', noLeGusta: 'La aspiradora', plato: 'küme perros', perdido: false, mensaje: 'Es amigable pero se asusta con las motos.' },
+    { id: 2, codigo: 'yqzc22k', nombre: 'Francesca', apellido: 'La Capo de la Casa', especie: 'gato', sexo: 'hembra', nac: '2022-08-20', foto: 'assets/francesca-foto.jpg', peso: '4,3', forma: 'jarrón cuando se sienta', pelo: 'Blanca, negra y naranja', senas: 'Antifaz negro y cola rayada', actividades: 'Esconderse, hacerse buscar por Goyo, repartir cachetazos y pedir küme', leGusta: 'Los escondites', noLeGusta: 'Que la encuentren', plato: 'küme gatos', perdido: false, mensaje: '' },
   ],
   medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
   lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
@@ -73,7 +73,7 @@ V.inicio = () => `
     <input id="email" type="email" required placeholder="nombre@correo.com" value="sandra@ejemplo.com">
     <button class="boton" type="submit">Enviarme el enlace</button>
   </form>
-  <p class="centrado chico">O, para ir directo: <button type="button" class="link" id="atajo-cuenta">entrar con la cuenta de prueba (Goyo y Luna)</button></p>
+  <p class="centrado chico">O, para ir directo: <button type="button" class="link" id="atajo-cuenta">entrar con la cuenta de prueba (Goyo y Francesca)</button></p>
   <section class="pasos">
     <div><b>1</b><p>Cree la ficha con la foto y lo que lo hace único.</p></div>
     <div><b>2</b><p>Lleve el QR en el collar: en la medalla küme o impreso.</p></div>
@@ -87,7 +87,7 @@ V.inicio.listo = () => {
     S.emailNuevo = email;
     ir('correo');
   });
-  $('#atajo-cuenta').addEventListener('click', () => { S.usuario = { email: 'marta@ejemplo.com', nombre: 'Marta', localidad: 'CABA', novedades: true }; ir('panel'); });
+  $('#atajo-cuenta').addEventListener('click', () => { S.usuario = { email: 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true }; ir('panel'); });
 };
 
 V.correo = () => {
@@ -126,11 +126,11 @@ V.bienvenida.listo = () => $('#f-bien').addEventListener('submit', e => {
   e.preventDefault();
   S.usuario = { email: S.emailNuevo || 'sandra@ejemplo.com', nombre: $('#nombre').value.trim() || 'Sandra', localidad: $('#localidad').value.trim(), novedades: $('#novedades').checked, nueva: true };
   if (S.pendiente) { ir('activar'); return; }
-  flash = ['ok', '¡Listo! Ya puede cargar a su primera mascota (o ver a Goyo y Luna, que dejamos de ejemplo).'];
+  flash = ['ok', '¡Listo! Ya puede cargar a su primera mascota (o ver a Goyo y Francesca, que dejamos de ejemplo).'];
   ir('panel');
 });
 
-function requiereCuenta() { if (!S.usuario) { S.usuario = { email: 'marta@ejemplo.com', nombre: 'Marta', localidad: 'CABA', novedades: true }; } }
+function requiereCuenta() { if (!S.usuario) { S.usuario = { email: 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true }; } }
 
 V.panel = () => {
   requiereCuenta();
@@ -325,7 +325,7 @@ V.ficha = () => {
 };
 V.ficha.listo = () => $('#f-avisar')?.addEventListener('submit', e => {
   e.preventDefault(); const m = mascota(S.ver) || S.mascotas[0]; S.avisos++;
-  S.correo = { para: S.usuario ? S.usuario.email : 'marta@ejemplo.com', asunto: `Aviso por ${m.nombre}: alguien escaneó su medalla`, titulo: `Hay novedades de ${m.nombre}`,
+  S.correo = { para: S.usuario ? S.usuario.email : 'sandra@ejemplo.com', asunto: `Aviso por ${m.nombre}: alguien escaneó su medalla`, titulo: `Hay novedades de ${m.nombre}`,
     texto: [`Alguien escaneó la medalla de ${m.nombre} y le dejó este aviso:`, `Nombre: ${$('#a-nombre').value || 'no lo dejó'}\nTeléfono: ${$('#a-tel').value}\nMensaje: ${$('#a-msj').value}`, `Le recomendamos comunicarse cuanto antes. Si ${m.nombre} ya está con usted, recuerde desactivar «Me perdí» en su cuenta.`],
     boton: 'Escribirle por WhatsApp', accion: 'wa', nota: 'Por seguridad, si van a encontrarse, háganlo en un lugar público.', volver: ['Volver a mis mascotas', 'panel'] };
   aviso('Listo: a quien lo encontró le aparece «¡Gracias! Ya le avisamos a mi familia».');
@@ -562,7 +562,7 @@ V.admin.listo = () => {
 };
 
 // ---------- mi cuenta ----------
-const INICIALES = JSON.stringify(S.mascotas); // Goyo y Luna, para dejar la demo como al principio al borrar la cuenta
+const INICIALES = JSON.stringify(S.mascotas); // Goyo y Francesca, para dejar la demo como al principio al borrar la cuenta
 V.cuenta = () => {
   requiereCuenta();
   const u = S.usuario, meds = S.medallas.filter(x => x.mascota).map(x => `${x.codigo} (${esc((mascota(x.mascota) || {}).nombre)})`);
@@ -607,7 +607,7 @@ V.cuenta.listo = () => {
   $('#c-borrar').addEventListener('click', () => {
     S.usuario = null; S.mascotas = JSON.parse(INICIALES); S.medallas.forEach(x => { x.mascota = null; });
     S.editar = S.ver = S.racionId = S.pendiente = null; S.docId = 1;
-    flash = ['ok', 'Borramos su cuenta y todos sus datos. (En este demo, Goyo y Luna vuelven como ejemplo.)']; ir('inicio');
+    flash = ['ok', 'Borramos su cuenta y todos sus datos. (En este demo, Goyo y Francesca vuelven como ejemplo.)']; ir('inicio');
   });
 };
 
