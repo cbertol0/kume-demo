@@ -118,8 +118,8 @@ V.bienvenida = () => `
     <p class="chico">Ingresó con <b>${esc(S.emailNuevo || 'sandra@ejemplo.com')}</b>. Faltan dos datos y empezamos.</p>
     <label for="nombre">Su nombre</label><input id="nombre" required maxlength="80" value="Sandra">
     <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" value="CABA">
-    <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la política de privacidad.</span></label>
-    <label class="check"><input type="checkbox" id="novedades" checked> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
+    <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la <a href="#privacidad" target="_blank">política de privacidad</a>.</span></label>
+    <label class="check"><input type="checkbox" id="novedades"> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
     <button class="boton" type="submit">Crear mi cuenta</button>
   </form>`;
 V.bienvenida.listo = () => $('#f-bien').addEventListener('submit', e => {
@@ -315,7 +315,7 @@ V.ficha = () => {
   </article>
   <form class="tarjeta avisar" id="f-avisar">
     <h2>¿Me encontró? Avise a mi familia</h2>
-    <p class="chico">Le llega por correo a mi familia. Sus datos no se publican en ningún lado.</p>
+    <p class="chico">Le llega por correo a mi familia. Usamos sus datos solo para eso y no se publican. <a href="#privacidad" target="_blank">Política de privacidad</a></p>
     <label for="a-nombre">Su nombre</label><input id="a-nombre" maxlength="80" value="Ana">
     <label for="a-tel">Su teléfono o WhatsApp</label><input id="a-tel" type="tel" required maxlength="40" value="11 5555-1234">
     <label for="a-msj">¿Dónde está o dónde lo vio?</label><textarea id="a-msj" rows="3" maxlength="600">Está conmigo, en la plaza de Paraguay y Gallo.</textarea>
@@ -610,6 +610,54 @@ V.cuenta.listo = () => {
     flash = ['ok', 'Borramos su cuenta y todos sus datos. (En este demo, Goyo y Francesca vuelven como ejemplo.)']; ir('inicio');
   });
 };
+
+// ---------- política de privacidad (borrador: lo resaltado falta completar) ----------
+const falta = t => `<mark>[${t}]</mark>`;
+V.privacidad = () => `<div class="titulo-fila"><h1>Política de privacidad</h1><a href="#${S.usuario ? 'panel' : 'inicio'}">Volver</a></div>
+  <p class="nota-demo"><b>Borrador para revisar.</b> Lo resaltado falta completar con los datos de la empresa.</p>
+  <article class="tarjeta legal">
+    <p class="intro">En pocas palabras: guardamos lo justo para que su mascota tenga su ficha y pueda volver a casa si se pierde. Quien escanea el QR ve los datos de la mascota, no su nombre, su correo ni su localidad.</p>
+
+    <h2>Quién guarda sus datos</h2>
+    <p>${falta('razón social de la empresa')}, CUIT ${falta('número')}, con domicilio en ${falta('calle, número y localidad')}, titular de la marca küme. Para cualquier consulta sobre sus datos: <a href="mailto:info@kume.com.ar">info@kume.com.ar</a>.</p>
+
+    <h2>Qué datos guardamos</h2>
+    <ul>
+      <li><b>De usted:</b> correo electrónico y nombre, que hacen falta para tener la cuenta, y localidad, que es optativa.</li>
+      <li><b>De su mascota:</b> lo que usted cargue en la ficha, la foto y los códigos de sus medallas.</li>
+      <li><b>De quien la encuentra:</b> el nombre, el teléfono y el mensaje que escriba en el aviso.</li>
+    </ul>
+    <p>Si no nos da su correo y su nombre, no podemos crear la cuenta. Si un dato está mal, quizás no podamos avisarle cuando alguien encuentre a su mascota.</p>
+
+    <h2>Para qué los usamos</h2>
+    <ul>
+      <li>Para que entre a su cuenta y arme la ficha, el QR, el DNI y el pasaporte.</li>
+      <li>Para avisarle por correo si alguien encuentra a su mascota.</li>
+      <li>Para mandarle novedades de küme, solo si marcó que quiere recibirlas. Puede darse de baja cuando quiera, desde «Mi cuenta».</li>
+    </ul>
+
+    <h2>Quién los ve</h2>
+    <ul>
+      <li><b>Quien escanea el QR</b> ve la ficha de la mascota con todo lo que usted haya cargado, incluido el apellido si lo puso. No ve su nombre, su correo ni su localidad.</li>
+      <li><b>Usted</b> recibe los datos que deja quien encontró a su mascota, para poder comunicarse.</li>
+      <li><b>El equipo de küme</b> ve los datos de las cuentas para administrar el servicio.</li>
+      <li><b>La empresa que aloja el sitio</b> los guarda en sus servidores por encargo nuestro.</li>
+    </ul>
+    <p>No vendemos sus datos ni se los pasamos a otras empresas para que le hagan publicidad.</p>
+
+    <h2>Cuánto tiempo los guardamos</h2>
+    <p>Mientras tenga su cuenta. Si quita una mascota, se borra su ficha. Si borra la cuenta, se borran sus datos, las fichas y las fotos, salvo lo que la ley nos obligue a conservar.</p>
+
+    <h2>Sus derechos</h2>
+    <p>Puede ver, corregir y borrar sus datos desde «Mi cuenta», o pedirlo por correo a <a href="mailto:info@kume.com.ar">info@kume.com.ar</a>. Le damos acceso dentro de los 10 días corridos, y corregimos o borramos dentro de los 5 días hábiles de recibir su pedido.</p>
+    <p>El acceso a sus datos es gratuito a intervalos no menores de seis meses, salvo que acredite un interés legítimo para pedirlo antes (artículo 14, inciso 3, de la Ley 25.326). También puede pedir en cualquier momento que saquemos su nombre de nuestros envíos de publicidad (artículo 27).</p>
+    <p class="leyenda">LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+    <p>Base de datos inscripta ante la Agencia de Acceso a la Información Pública: ${falta('número de inscripción, cuando esté')}.</p>
+
+    <h2>Si algo cambia</h2>
+    <p>Si modificamos esta política, publicamos acá la versión nueva con su fecha. Si el cambio es importante, además le avisamos por correo.</p>
+    <p class="chico">Última actualización: ${falta('fecha de publicación')}.</p>
+  </article>`;
 
 // ---------- enrutador ----------
 function render() {
