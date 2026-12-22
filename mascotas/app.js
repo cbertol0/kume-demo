@@ -84,20 +84,16 @@ function clavesIguales() { const a = $('#k-nueva'), b = $('#k-otra'); b.setCusto
 V.inicio = () => `
   <section class="hero hero-dni">
     <p class="volanta">Para perros y gatos</p>
-    <h1>Haga el DNI de su mascota</h1>
-    <p class="bajada">Con su foto, su nombre y todas sus mañas. Para imprimir y llevar en la billetera.</p>
-    <img src="assets/dni-ejemplo.webp" width="1000" height="631" alt="DNI küme de Goyo, un teckel de pelo duro">
-    <button class="boton" type="button" id="hacer-dni">Hacer su DNI</button>
-    <p class="centrado"><button type="button" class="link" id="ya-tengo">Ya tengo mi cuenta</button></p>
-  </section>
-  <section class="ademas">
-    <h2>Y con su cuenta, además</h2>
-    <ul>
-      <li><b>Su QR, por si se pierde.</b> Quien lo encuentre lo escanea y le avisa a usted, sin ver sus datos.</li>
-      <li><b>Su pasaporte,</b> con los destinos que usted elija.</li>
-      <li><b>La calculadora de küme.</b> Cuánto come por día y cuánto le dura la bolsa, con nuestra fórmula exclusiva.</li>
-      <li><b>Un aviso a tiempo,</b> antes de que se le termine el alimento.</li>
+    <h1>Su mascota, con los papeles en regla</h1>
+    <p class="bajada">Con su foto, su nombre y todas sus mañas.</p>
+    <img class="dni-muestra" src="assets/dni-ejemplo.webp" width="1000" height="631" alt="DNI küme de Goyo, un teckel de pelo duro">
+    <ul class="trio">
+      <li><span class="cuadro"><img src="assets/pasaporte-ejemplo.webp" width="420" height="597" alt=""></span><b>Su pasaporte</b><span>Con los destinos que usted elija</span></li>
+      <li><span class="cuadro"><span class="qr-muestra">${qrSVG(qrTexto(JSON.parse(INICIALES)[0].codigo))}</span></span><b>Su QR</b><span>Si se pierde, le avisan a usted</span></li>
+      <li><span class="cuadro"><img src="assets/bolsa-perros-standard.webp" alt=""></span><b>La calculadora</b><span>Cuánto come y cuánto dura la bolsa</span></li>
     </ul>
+    <button class="boton" type="button" id="hacer-dni">Empezar por su DNI</button>
+    <p class="centrado"><button type="button" class="link" id="ya-tengo">Ya tengo mi cuenta</button></p>
   </section>
   ${flashHTML()}
   <form class="tarjeta" id="f-ingreso">
