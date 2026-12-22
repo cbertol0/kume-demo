@@ -11,7 +11,7 @@ const S = {
   medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
   lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
   avisos: 0, sigId: 3, correo: null, editar: null, ver: null, medallaEscaneada: null, pendiente: null, docTipo: 'dni', docId: 1, racionId: null,
-  quiereDni: false, propia: false, bolsaId: null, primeras: 0,
+  quiereDni: false, propia: false, bolsaId: null, primeras: 0, perdidoId: null,
 };
 const CLIENTES = [ // ejemplo para el panel de Sandra
   ['10/12/2026', 'Mariana', 'mariana@ejemplo.com', 'CABA', 1, 0, 'Sí', 'Sí'],
@@ -276,7 +276,7 @@ V.panel = () => {
       <div class="qr-caja"><div class="qr">${qrSVG(qrTexto(m.codigo))}</div>
         <div class="qr-botones"><span class="chico">Para llevar siempre en el collar.</span><button type="button" class="link" data-bajarqr>Bajar QR (SVG)</button></div></div>
       <div class="perdido-form">${m.perdido
-        ? `<button class="boton secundario" data-perdido="${m.id}">¡Ya apareció!</button>`
+        ? `${m.wa ? `<p class="chico">Su WhatsApp (<b>${esc(m.wa.visto)}</b>) se puede usar desde la ficha hasta el ${fechaLarga(new Date(m.wa.hasta + 'T12:00'))}. <button type="button" class="link" data-sin-wa="${m.id}">Quitar mi número</button></p>` : ''}<button class="boton secundario" data-perdido="${m.id}">¡Ya apareció!</button>`
         : `<button class="boton discreto" data-perdido="${m.id}">¿Se perdió? Active «Me perdí»</button>`}</div>
     </article>`;
   }).join('');
@@ -302,9 +302,13 @@ V.panel.listo = () => {
     const m = mascota(+b.closest('article').querySelector('[data-ficha]').dataset.ficha);
     bajar(new Blob([qrSVG(qrTexto(m.codigo))], { type: 'image/svg+xml' }), 'QR ' + m.nombre + ' kume.svg');
   }));
+  document.querySelectorAll('[data-sin-wa]').forEach(b => b.addEventListener('click', () => {
+    const m = mascota(+b.dataset.sinWa); delete m.wa; flash = ['ok', `Borramos su número. «Me perdí» sigue activo y le avisan por correo.`]; ir('panel');
+  }));
   document.querySelectorAll('[data-perdido]').forEach(b => b.addEventListener('click', () => {
-    const m = mascota(+b.dataset.perdido); m.perdido = !m.perdido;
-    flash = ['ok', m.perdido ? `Activamos «Me perdí» para ${m.nombre}. Quien escanee su QR va a ver el aviso. Pruebe «Ver ficha».` : `Qué alegría. Desactivamos «Me perdí» para ${m.nombre}.`];
+    const m = mascota(+b.dataset.perdido); if (!m.perdido) { S.perdidoId = m.id; ir('perdido'); return; }
+    const tenia = !!m.wa; m.perdido = false; delete m.wa; // el número se borra, no se guarda para otra vez
+    flash = ['ok', `Qué alegría. Desactivamos «Me perdí» para ${m.nombre}${tenia ? ' y borramos su número' : ''}.`];
     render();
   }));
   $('#f-vincular').addEventListener('submit', e => { e.preventDefault(); S.medallaEscaneada = $('#cod').value.trim().toUpperCase(); ir('activar'); });
@@ -428,6 +432,46 @@ V.mascota.listo = () => {
   });
 };
 
+// ---------- «Me perdí»: el WhatsApp es optativo, se ve solo mientras dura la búsqueda y se borra al terminar ----------
+const DIAS_WA = 30;
+function numeroWa(texto) { // devuelve el número como lo pide WhatsApp, o '' si no está completo
+  let n = texto.replace(/\D/g, ''); if (/^\s*\+/.test(texto) && !n.startsWith('54')) return n.length >= 8 && n.length <= 15 ? n : '';
+  n = n.replace(/^0+/, ''); if (n.length > 10 && n.startsWith('54')) n = n.slice(2); if (n.length === 11 && n.startsWith('9')) n = n.slice(1); n = n.replace(/^0/, '');
+  return /^(11|2|3)/.test(n) && n.length === 10 ? '549' + n : ''; // las áreas argentinas empiezan con 11, 2 o 3: así no se cuela el 15
+}
+V.perdido = () => {
+  requiereCuenta(); const m = mascota(S.perdidoId) || S.mascotas[0]; if (!m) return sinMascotas; const n = esc(m.nombre);
+  return `<form class="tarjeta" id="f-perdido" novalidate>
+    <h1>¿Se perdió <span class="nombre">${n}</span>?</h1>
+    <p>Active el aviso: quien escanee su QR va a saber que lo están buscando, y a usted le llega un correo apenas alguien escriba.</p>
+    <label class="check"><input type="checkbox" id="p-wa"> <span>Quiero que también puedan escribirme por WhatsApp. <span class="opc">(Optativo)</span></span></label>
+    <div id="p-mas" hidden>
+      <label for="p-num">Su WhatsApp</label><input id="p-num" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="11 5555-1234">
+      <ul class="cuidados">
+        <li><b>Su número queda a la vista</b> de quien abra la ficha, mientras dure la búsqueda.</li>
+        <li><b>Lo borramos</b> cuando toque «¡Ya apareció!» y, si se olvida, a los ${DIAS_WA} días.</li>
+        <li><b>Nunca envíe dinero por adelantado.</b> Pida una foto de ${n} y encuéntrense en un lugar público.</li>
+      </ul>
+      <p class="chico">küme solo los pone en contacto: no verifica quién escribe ni participa del encuentro.</p>
+    </div>
+    <button class="boton alerta" type="submit">Activar «Me perdí»</button>
+    <p class="centrado chico" style="margin:14px 0 0"><a href="#panel">Volver</a></p>
+  </form>`;
+};
+V.perdido.listo = () => {
+  const f = $('#f-perdido'); if (!f) return; const m = mascota(S.perdidoId) || S.mascotas[0], c = $('#p-wa'), num = $('#p-num');
+  c.addEventListener('change', () => { $('#p-mas').hidden = !c.checked; if (c.checked) num.focus(); });
+  num.addEventListener('input', () => num.setCustomValidity(''));
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (c.checked) {
+      const wa = numeroWa(num.value); if (!wa) { num.setCustomValidity('Escriba el código de área sin 0 y el número sin 15. Por ejemplo: 11 5555-1234.'); num.reportValidity(); return; }
+      m.wa = { numero: wa, visto: num.value.trim(), hasta: haceDias(-DIAS_WA) };
+    } else delete m.wa;
+    m.perdido = true; flash = ['ok', `Activamos «Me perdí» para ${m.nombre}. Quien escanee su QR va a ver el aviso. Pruebe «Ver ficha».`]; ir('panel');
+  });
+};
+
 // ---------- ficha pública (lo que ve quien escanea el QR) ----------
 const sinMascotas = `<div class="tarjeta centrado"><h1>Todavía no hay mascotas</h1><p>Cargue a la primera y acá va a ver su ficha, su DNI, su pasaporte y cuánto come.</p><a class="boton" href="#panel">Ir a mis mascotas</a></div>`;
 V.ficha = () => {
@@ -436,6 +480,7 @@ V.ficha = () => {
   return `<p class="nota-demo">Esto es lo que ve quien escanea el QR de ${esc(m.nombre)} con su celular. ${m.perdido ? '' : 'Para ver el aviso de perdido, active «Me perdí» desde «Mis mascotas».'}</p>
   <div class="celu"><div class="celu-cab">kume.com.ar/M/${esc(m.codigo.toUpperCase())}</div><main>
   ${m.perdido ? `<div class="banda-perdido" role="alert"><b>Me perdí</b><span>Mi familia me está buscando. Si me encontró, avísele con el botón de abajo.</span></div>` : ''}
+  ${m.perdido && m.wa ? `<section class="tarjeta centrado"><h2>¿Me encontró?</h2><p>Mande una foto y diga dónde está.</p><button type="button" class="boton wa" id="por-wa">Escribirle a mi familia por WhatsApp</button></section>` : ''}
   <article class="ficha"><img class="ficha-foto" src="${esc(m.foto || 'assets/sin-foto.svg')}" alt="Foto de ${esc(m.nombre)}">
     <h1>Hola, soy <span class="nombre">${esc(m.nombre)}</span>${m.apellido ? ` <span class="apellido">${esc(m.apellido)}</span>` : ''}</h1>
     <p class="ficha-sub">${especieTxt(m)}${m.nac ? ' · ' + edad(m.nac) : ''}</p>
@@ -443,7 +488,7 @@ V.ficha = () => {
     ${campos.length ? `<dl class="campos">${campos.map(c => `<dt>${c[0]}</dt><dd>${esc(c[1])}</dd>`).join('')}</dl>` : ''}
   </article>
   <form class="tarjeta avisar" id="f-avisar">
-    <h2>¿Me encontró? Avise a mi familia</h2>
+    <h2>${m.perdido && m.wa ? 'O deje un aviso' : '¿Me encontró? Avise a mi familia'}</h2>
     <p class="chico">Le llega por correo a mi familia. Usamos sus datos solo para eso y no se publican. <a href="#privacidad" target="_blank">Política de privacidad</a></p>
     <label for="a-nombre">Su nombre <span class="opc">(optativo)</span></label><input id="a-nombre" maxlength="80" value="Ana">
     <label for="a-tel">Su teléfono o WhatsApp</label><input id="a-tel" type="tel" required maxlength="40" value="11 5555-1234">
@@ -452,7 +497,7 @@ V.ficha = () => {
   </form>
   ${m.perdido ? '<p class="ficha-pie">Ficha creada con küme.</p>' : `<section class="tarjeta centrado invita"><h2>¿Y el suyo?</h2><p>${esc(m.nombre)} ya tiene su DNI. Haga el de su perro o su gato.</p><button type="button" class="boton" id="invita">Haga el de su mascota</button></section>`}</main></div>`;
 };
-V.ficha.listo = () => { $('#invita')?.addEventListener('click', () => { S.usuario = null; hacerDni(); setTimeout(() => aviso('Ahora ve el sitio como alguien que escaneó el QR y todavía no tiene cuenta.'), 60); }); $('#f-avisar')?.addEventListener('submit', e => {
+V.ficha.listo = () => { $('#por-wa')?.addEventListener('click', () => { const m = mascota(S.ver) || S.mascotas[0]; aviso(`En el sitio real se abre WhatsApp con el mensaje: «Hola, encontré a ${m.nombre}».`); }); $('#invita')?.addEventListener('click', () => { S.usuario = null; hacerDni(); setTimeout(() => aviso('Ahora ve el sitio como alguien que escaneó el QR y todavía no tiene cuenta.'), 60); }); $('#f-avisar')?.addEventListener('submit', e => {
   e.preventDefault(); const m = mascota(S.ver) || S.mascotas[0]; S.avisos++;
   S.correo = { para: S.usuario ? S.usuario.email : 'sandra@ejemplo.com', asunto: `Aviso por ${m.nombre}: alguien escaneó su QR`, titulo: `Hay novedades de ${m.nombre}`,
     texto: [`Alguien escaneó el QR de ${m.nombre} y le dejó este aviso:`, `Nombre: ${$('#a-nombre').value || 'no lo dejó'}\nTeléfono: ${$('#a-tel').value}\nMensaje: ${$('#a-msj').value}`, `Le recomendamos comunicarse cuanto antes. Si ${m.nombre} ya está con usted, recuerde desactivar «Me perdí» en su cuenta.`],
@@ -787,8 +832,9 @@ V.privacidad = () => `<div class="titulo-fila"><h1>Política de privacidad</h1><
     <ul>
       <li><b>Obligatorio:</b> su correo, su nombre y una clave, y de la mascota, el nombre y si es perro o gato. Sin eso no hay ficha, y si el correo está mal no podemos avisarle.</li>
       <li><b>Optativo:</b> todo lo demás, incluidas su localidad, la foto, si ya come küme, cuándo abrió la bolsa y los correos de novedades o de aviso de la bolsa.</li>
-      <li><b>Quien escanea el QR</b> ve la ficha de la mascota con lo que usted cargó. No ve su nombre, su correo ni su localidad.</li>
+      <li><b>Quien escanea el QR</b> ve la ficha de la mascota con lo que usted cargó. No ve su nombre, su correo ni su localidad, y su teléfono tampoco, salvo que usted decida mostrarlo.</li>
       <li><b>Si alguien la encuentra,</b> deja su teléfono y, si quiere, su nombre y un mensaje. Eso le llega a usted por correo.</li>
+      <li><b>Su WhatsApp es optativo.</b> Si lo pone al activar «Me perdí», lo ve quien abra la ficha mientras dure la búsqueda. Lo borramos cuando la mascota aparece, cuando usted lo quite o a los ${DIAS_WA} días. No lo usamos para ninguna otra cosa. küme no verifica quién escribe ni participa del encuentro.</li>
       <li><b>No vendemos sus datos</b> ni se los pasamos a otras empresas para publicidad. Solo los ven el equipo de küme y los servicios que alojan el sitio y envían los correos.</li>
       <li><b>Puede corregir o borrar todo</b> cuando quiera, desde «Mi cuenta».</li>
     </ul>

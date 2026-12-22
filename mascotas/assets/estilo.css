@@ -349,4 +349,6 @@ th { background: var(--gris-cl); color: var(--negro); }
 .fila-correo:hover { background: var(--suave); }
 .fila-correo .cuando { font-size: 14px; color: var(--enlace); font-weight: 700; } .fila-correo .chico { margin: 0; }
 .foto-correo { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 10px; margin: 0 0 14px; }
-@media (max-width: 560px) { 
+@media (max-width: 560px) { /* «Me perdí» con WhatsApp optativo */
+.cuidados { margin: 14px 0; padding: 14px 16px 14px 34px; background: #FBE9E7; border-radius: 10px; font-size: 15px; }
+.cuidados li + li { margin-top: 6px; }
