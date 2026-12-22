@@ -336,10 +336,6 @@ th { background: var(--gris-cl); color: var(--negro); }
 .qr-muestra { width: 88px; } .qr-muestra svg { display: block; width: 100%; height: auto; }
 .trio b { display: block; font-size: 15px; line-height: 1.25; } .trio li > span:last-child { display: block; font-size: 14px; line-height: 1.3; color: var(--gris); margin-top: 2px; }
 .corta .extra, [hidden] { display: none !important; }
-/* DNI sin cuenta todavía */
-.guardar { display: flex; gap: 20px; align-items: center; justify-content: space-between; background: var(--suave); border: 0; }
-.guardar h2 { margin: 0 0 4px; } .guardar p { margin: 0; }
-.guardar .boton { width: auto; flex: none; margin: 0; }
 .nota-sello { font-size: 15px; color: var(--gris); }
 /* La bolsa */
 .bolsa { margin: 14px 18px 0; padding: 14px 16px; background: var(--fondo); border-radius: 10px; }
@@ -353,4 +349,4 @@ th { background: var(--gris-cl); color: var(--negro); }
 .fila-correo:hover { background: var(--suave); }
 .fila-correo .cuando { font-size: 14px; color: var(--enlace); font-weight: 700; } .fila-correo .chico { margin: 0; }
 .foto-correo { display: block; width: 100%; max-width: 320px; height: auto; border-radius: 10px; margin: 0 0 14px; }
-@media (max-width: 560px) { .guardar { flex-direction: column; align-items: stretch; } .guardar .boton { width: 100%; } }
+@media (max-width: 560px) { 

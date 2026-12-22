@@ -11,7 +11,7 @@ const S = {
   medallas: [{ codigo: 'A68W2J', lote: 1, mascota: null }, { codigo: '44FZJ7', lote: 1, mascota: null }, { codigo: 'JKE9EF', lote: 1, mascota: null }],
   lotes: [{ id: 1, cantidad: 3, nota: 'Prueba de tamaños Via 3D Funes', fecha: hoyISO() }],
   avisos: 0, sigId: 3, correo: null, editar: null, ver: null, medallaEscaneada: null, pendiente: null, docTipo: 'dni', docId: 1, racionId: null,
-  invitado: false, prueba: null, propia: false, bolsaId: null, primeras: 0,
+  quiereDni: false, propia: false, bolsaId: null, primeras: 0,
 };
 const CLIENTES = [ // ejemplo para el panel de Sandra
   ['10/12/2026', 'Mariana', 'mariana@ejemplo.com', 'CABA', 1, 0, 'Sí', 'Sí'],
@@ -28,7 +28,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ir = v => { if (location.hash === '#' + v) render(); else location.hash = v; };
-const mascota = id => S.mascotas.find(m => m.id === id) || (S.prueba && S.prueba.id === id ? S.prueba : undefined);
+const mascota = id => S.mascotas.find(m => m.id === id);
 const TIENDA = 'https://tienda.kume.com.ar/';
 const abrirTienda = () => window.open(TIENDA, '_blank', 'noopener');
 const esCliente = m => m.come === 'si' || !!m.bolsa;
@@ -56,7 +56,7 @@ let flash = null;
 const flashHTML = () => { const f = flash; flash = null; return f ? `<p class="aviso ${f[0]}" role="status">${esc(f[1])}</p>` : ''; };
 
 function menu() {
-  $('#menu').innerHTML = S.usuario ? `<a href="#panel">Mis mascotas</a><a href="#calculadora">Calculadora</a><a href="#cuenta">Mi cuenta</a>` : `<a href="#inicio">Ingresar</a>`;
+  $('#menu').innerHTML = S.usuario ? `<a href="#panel">Mis mascotas</a><a href="#calculadora">Calculadora</a><a href="#cuenta">Mi cuenta</a>` : `<a href="#ingreso">Ingresar</a>`;
   const v = (location.hash || '#inicio').slice(1);
   document.querySelectorAll('#atajos button').forEach(b => b.setAttribute('aria-current', String(b.dataset.ir === v)));
 }
@@ -73,16 +73,22 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ver]'); if (!b) return;
   const i = document.getElementById(b.dataset.ver), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Ver';
 });
-// ---------- entrar: con la cuenta de prueba, o con una nueva (que se lleva a la mascota que ya hizo su DNI) ----------
+// ---------- entrar: con la cuenta de prueba, o con una nueva (que empieza vacía) ----------
 function entrarPrueba(email) {
   if (S.propia) { S.mascotas = JSON.parse(INICIALES); S.medallas.forEach(x => { x.mascota = null; }); S.propia = false; S.docId = 1; }
-  S.usuario = { email: email || 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true, avisoBolsa: true }; S.invitado = false; S.prueba = null;
+  S.usuario = { email: email || 'sandra@ejemplo.com', nombre: 'Sandra', localidad: 'CABA', novedades: true, avisoBolsa: true };
 }
-function hacerDni() { S.invitado = !S.usuario; S.editar = null; S.prueba = null; ir('mascota'); }
+// el DNI se hace siempre con cuenta: primero ingresa (o la crea) y después sigue acá
+function hacerDni() {
+  if (!S.usuario) { S.quiereDni = true; ir('ingreso'); return; }
+  S.quiereDni = false; S.editar = null;
+  if (!S.mascotas.length) { ir('mascota'); return; }
+  flash = ['ok', 'Toque «Su DNI» en la mascota que quiera, o agregue otra.']; ir('panel');
+}
 function clavesIguales() { const a = $('#k-nueva'), b = $('#k-otra'); b.setCustomValidity(a.value === b.value ? '' : 'Las dos claves tienen que ser iguales.'); return b.reportValidity(); }
 
 V.inicio = () => `
-  <section class="hero hero-dni">
+  ${flashHTML()}<section class="hero hero-dni">
     <p class="volanta">Para perros y gatos</p>
     <h1>Su mascota, con los papeles en regla</h1>
     <p class="bajada">Con su foto, su nombre y todas sus mañas.</p>
@@ -94,10 +100,13 @@ V.inicio = () => `
     </ul>
     <button class="boton" type="button" id="hacer-dni">Empezar por su DNI</button>
     <p class="centrado"><button type="button" class="link" id="ya-tengo">Ya tengo mi cuenta</button></p>
-  </section>
-  ${flashHTML()}
+  </section>`;
+V.inicio.listo = () => { $('#hacer-dni').addEventListener('click', hacerDni); $('#ya-tengo').addEventListener('click', () => { S.quiereDni = false; ir('ingreso'); }); };
+
+V.ingreso = () => `${flashHTML()}
   <form class="tarjeta" id="f-ingreso">
-    <h2>Ingresar a su cuenta</h2>
+    <h1>Ingrese a su cuenta</h1>
+    ${S.quiereDni ? '<p>Y enseguida hacemos el DNI de su mascota.</p>' : ''}
     <label for="email">Su correo electrónico</label>
     <input id="email" type="email" required placeholder="nombre@correo.com" value="sandra@ejemplo.com">
     ${campoClave('clave', 'Su clave', 'current-password')}
@@ -108,33 +117,31 @@ V.inicio = () => `
   </form>
   ${notaClave}
   <p class="centrado chico">O, para ir directo: <button type="button" class="link" id="atajo-cuenta">entrar con la cuenta de prueba (Goyo y Francesca)</button></p>`;
-V.inicio.listo = () => {
+V.ingreso.listo = () => {
   const correoOk = () => { const i = $('#email'); if (!i.value.trim()) { i.reportValidity(); return ''; } return i.reportValidity() ? i.value.trim().toLowerCase() : ''; };
   $('#f-ingreso').addEventListener('submit', e => {
     e.preventDefault(); const email = correoOk(); if (!email) return;
     entrarPrueba(email);
     if (S.pendiente) { ir('activar'); return; }
-    ir('panel');
+    if (S.quiereDni) hacerDni(); else ir('panel');
   });
   $('#crear').addEventListener('click', () => ir('crear'));
-  $('#hacer-dni').addEventListener('click', hacerDni);
-  $('#ya-tengo').addEventListener('click', () => $('#f-ingreso').scrollIntoView({ behavior: 'smooth' }));
   $('#olvido').addEventListener('click', () => {
     const email = correoOk(); if (!email) return;
     S.correo = { para: email, asunto: 'Elija una clave nueva', titulo: '¿Olvidó su clave?', texto: ['No pasa nada. Toque el botón y elija una nueva.'], boton: 'Elegir una clave nueva', accion: 'clave', nota: 'El enlace vale por 30 minutos y se usa una sola vez. Si usted no lo pidió, ignore este correo: su clave sigue siendo la misma.' };
     ir('correo');
   });
-  $('#atajo-cuenta').addEventListener('click', () => { entrarPrueba(); ir('panel'); });
+  $('#atajo-cuenta').addEventListener('click', () => { entrarPrueba(); if (S.quiereDni) hacerDni(); else ir('panel'); });
 };
 
 V.crear = () => `
   <form class="tarjeta" id="f-crear">
-    <h1>${S.prueba ? 'Guarde el DNI de ' + esc(S.prueba.nombre) : 'Cree su cuenta'}</h1>
-    <p>${S.prueba ? 'Con su cuenta lo puede imprimir y compartir, y su QR queda funcionando.' : 'Le enviamos un correo para confirmar que es suyo.'}</p>
+    <h1>Cree su cuenta</h1>
+    <p>Le enviamos un correo para confirmar que es suyo${S.quiereDni ? ', y seguimos con el DNI' : ''}.</p>
     <label for="n-email">Su correo electrónico</label>
     <input id="n-email" type="email" required placeholder="nombre@correo.com" autocomplete="email">
     <button class="boton" type="submit">Crear mi cuenta</button>
-    <p class="chico centrado" style="margin:14px 0 0"><a href="#inicio">Ya tengo mi cuenta</a></p>
+    <p class="chico centrado" style="margin:14px 0 0"><a href="#ingreso">Ya tengo mi cuenta</a></p>
   </form>
   <p class="nota-demo">En este demo puede poner cualquier correo: no se guarda ni se envía nada.</p>`;
 V.crear.listo = () => $('#f-crear').addEventListener('submit', e => {
@@ -172,8 +179,8 @@ V.bienvenida = () => `
   <form class="tarjeta" id="f-bien">
     <h1>Le damos la bienvenida</h1>
     <p class="chico">Su correo es <b>${esc(S.emailNuevo || 'sandra@ejemplo.com')}</b>. Elija su clave y empezamos.</p>
-    <label for="nombre">Su nombre</label><input id="nombre" required maxlength="80" value="${S.prueba ? '' : 'Sandra'}">
-    <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" value="${S.prueba ? '' : 'CABA'}">
+    <label for="nombre">Su nombre</label><input id="nombre" required maxlength="80" >
+    <label for="localidad">Localidad <span class="opc">(optativo)</span></label><input id="localidad" maxlength="80" placeholder="Por ejemplo: Rosario" >
     ${clavesNuevas()}
     <label class="check"><input type="checkbox" id="acepta" required> <span>Leí y acepto la <a href="#privacidad" target="_blank">política de privacidad</a>.</span></label>
     <label class="check"><input type="checkbox" id="novedades"> <span>Quiero recibir novedades de küme por correo. <span class="opc">(Optativo, se puede dar de baja cuando quiera.)</span></span></label>
@@ -189,19 +196,13 @@ V.clave = () => `
   ${notaClave}`;
 V.clave.listo = () => {
   $('#k-otra').addEventListener('input', e => e.target.setCustomValidity(''));
-  $('#f-clave').addEventListener('submit', e => { e.preventDefault(); if (!clavesIguales()) return; flash = ['ok', 'Listo: ya puede ingresar con su clave nueva.']; ir('inicio'); });
+  $('#f-clave').addEventListener('submit', e => { e.preventDefault(); if (!clavesIguales()) return; flash = ['ok', 'Listo: ya puede ingresar con su clave nueva.']; ir('ingreso'); });
 };
 V.bienvenida.listo = () => { $('#k-otra').addEventListener('input', e => e.target.setCustomValidity('')); $('#f-bien').addEventListener('submit', e => {
   e.preventDefault(); if (!clavesIguales()) return;
-  S.usuario = { email: S.emailNuevo || 'sandra@ejemplo.com', nombre: $('#nombre').value.trim() || 'Sandra', localidad: $('#localidad').value.trim(), novedades: $('#novedades').checked, avisoBolsa: false, nueva: true }; S.invitado = false;
-  if (S.prueba) {
-    const m = S.prueba; S.mascotas = [m]; S.propia = true; S.prueba = null; S.medallas.forEach(x => { x.mascota = null; });
-    if (S.pendiente) { ir('activar'); return; }
-    S.docId = m.id; S.docTipo = 'dni'; flash = ['ok', `¡Listo! El DNI de ${m.nombre} quedó guardado y su QR ya funciona.`]; ir('documento'); return;
-  }
-  if (S.pendiente) { ir('activar'); return; }
-  flash = ['ok', '¡Listo! Ya puede cargar a su primera mascota (o ver a Goyo y Francesca, que dejamos de ejemplo).'];
-  ir('panel');
+  S.usuario = { email: S.emailNuevo || 'sandra@ejemplo.com', nombre: $('#nombre').value.trim() || 'Sandra', localidad: $('#localidad').value.trim(), novedades: $('#novedades').checked, avisoBolsa: false, nueva: true };
+  S.mascotas = []; S.propia = true; S.quiereDni = false; S.medallas.forEach(x => { x.mascota = null; }); // la cuenta nueva empieza vacía
+  ir(S.pendiente ? 'activar' : 'mascota');
 }); };
 
 function requiereCuenta() { if (!S.usuario) entrarPrueba(); }
@@ -311,9 +312,10 @@ V.panel.listo = () => {
 
 // ---------- alta y edición con encuadre de foto ----------
 let recorte = null;
+const primeraVez = () => S.propia && !S.mascotas.length && !S.editar; // la primera mascota de una cuenta nueva: formulario corto y directo al DNI
 V.mascota = () => {
-  if (!S.invitado) requiereCuenta();
-  const inv = S.invitado && !S.usuario, m = S.editar ? mascota(S.editar) : inv && S.prueba ? S.prueba : { come: '', nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', pelo: '', senas: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
+  requiereCuenta();
+  const inv = primeraVez(), m = S.editar ? mascota(S.editar) : { come: '', nombre: '', apellido: '', especie: '', sexo: '', nac: '', peso: '', forma: '', pelo: '', senas: '', actividades: '', leGusta: '', noLeGusta: '', plato: '', mensaje: '', foto: null };
   const ch = (a, b) => a === b ? 'checked' : '';
   return `<form class="tarjeta ${inv ? 'corta' : ''}" id="f-mascota">
     <h1>${S.editar ? 'Editar a ' + esc(m.nombre) : inv ? 'Hagamos su DNI' : 'Cuéntenos de su mascota'}</h1>
@@ -413,15 +415,13 @@ V.mascota.listo = () => {
     const val = s => $(s).value.trim(), radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
     const datos = { nombre: val('#m-nombre'), apellido: val('#m-apellido'), especie: radio('especie'), sexo: radio('sexo'), nac: val('#m-nac'), peso: val('#m-peso').replace('.', ','), forma: val('#m-forma'), pelo: val('#m-pelo'), senas: val('#m-senas'), actividades: val('#m-act'), leGusta: val('#m-gusta'), noLeGusta: val('#m-nogusta'), plato: val('#m-plato'), mensaje: val('#m-msj'), come: radio('come') };
     if (recorte) datos.foto = recorte();
-    let m;
-    if (S.invitado && !S.usuario) {
-      S.prueba = Object.assign(S.prueba || { id: S.sigId++, codigo: nuevoCodigo(7), perdido: false, foto: null }, datos); S.docId = S.prueba.id; S.docTipo = 'dni'; ir('documento'); return;
-    }
+    let m; const inv = primeraVez();
     if (S.editar) { m = Object.assign(mascota(S.editar), datos); flash = ['ok', `Guardamos los cambios de ${m.nombre}.`]; }
     else {
       m = Object.assign({ id: S.sigId++, codigo: nuevoCodigo(7), perdido: false, foto: null }, datos); S.mascotas.push(m);
       const med = S.pendiente && S.medallas.find(x => x.codigo === S.pendiente && !x.mascota);
       if (med) { med.mascota = m.id; flash = ['ok', `¡${m.nombre} ya tiene su ficha y la medalla ${med.codigo} quedó activada!`]; S.pendiente = null; }
+      else if (inv) { S.docId = m.id; S.docTipo = 'dni'; flash = ['ok', `¡Listo! ${m.nombre} ya tiene su DNI, y su QR ya funciona.`]; ir('documento'); return; }
       else flash = ['ok', `¡${m.nombre} ya tiene su ficha! Abajo están su QR, su DNI y su pasaporte.`];
     }
     ir('panel');
@@ -476,7 +476,7 @@ V.medalla = () => {
     <p class="chico">Si encontró a un perro o gato con esta medalla, todavía no tiene una ficha cargada. Una veterinaria cercana puede ayudarle a buscar a su familia.</p>
   </div></main></div>`;
 };
-V.medalla.listo = () => { const b = $('#activar'); if (b) b.addEventListener('click', () => { if (!S.usuario) { S.pendiente = S.medallaEscaneada; flash = ['ok', `Para activar la medalla ${S.pendiente}, ingrese a su cuenta. Si todavía no tiene, créela en el momento.`]; ir('inicio'); } else ir('activar'); }); };
+V.medalla.listo = () => { const b = $('#activar'); if (b) b.addEventListener('click', () => { if (!S.usuario) { S.pendiente = S.medallaEscaneada; flash = ['ok', `Para activar la medalla ${S.pendiente}, ingrese a su cuenta. Si todavía no tiene, créela en el momento.`]; ir('ingreso'); } else ir('activar'); }); };
 
 V.activar = () => {
   requiereCuenta();
@@ -513,24 +513,23 @@ const filaDestino = (v, nac) => `<div class="destino">
   </div>`;
 V.documento = () => {
   const m = mascota(S.docId) || S.mascotas[0]; if (!m) return sinMascotas;
-  const libre = m !== S.prueba, dni = S.docTipo === 'dni', titulo = (dni ? 'DNI küme de ' : 'Pasaporte küme de ') + m.nombre;
+  const dni = S.docTipo === 'dni', titulo = (dni ? 'DNI küme de ' : 'Pasaporte küme de ') + m.nombre;
   const [a, mm, d] = (m.nac || '').split('-');
   window.DOC = { tipo: S.docTipo, nombre: m.nombre, apellido: m.apellido || '', especie: m.especie || 'perro', especieTxt: especieTxt(m),
     sexo: m.sexo ? (m.sexo === 'hembra' ? 'Hembra' : 'Macho') : '', nacimiento: m.nac ? `${d}/${mm}/${a}` : '', nacimientoLargo: m.nac ? `${+d} de ${MESES[+mm - 1]} de ${a}` : '', anio: a || '',
     peso: m.peso ? m.peso + ' kg' : '', forma: m.forma || '', pelo: m.pelo || '', senas: m.senas || '', actividades: m.actividades || '', leGusta: m.leGusta || '', noLeGusta: m.noLeGusta || '', plato: m.plato || '',
     sellos: m.sellos || DESTINOS, cliente: esCliente(m), codigo: m.codigo.toUpperCase(), qr: qrTexto(m.codigo), foto: m.foto || 'assets/sin-foto.svg', emision: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) };
-  return `${flashHTML()}<div class="titulo-fila"><h1>${dni ? 'El DNI de' : 'El pasaporte de'} <span class="nombre">${esc(m.nombre)}</span></h1>${libre ? '<a href="#panel">Volver a mis mascotas</a>' : '<a href="#mascota">Cambiar algo</a>'}</div>
-  ${libre ? '' : `<section class="tarjeta guardar"><div><h2>¡Quedó buenísimo! Ahora guárdelo</h2><p>Cree su cuenta para imprimirlo y compartirlo, y para que su QR funcione.</p></div><button type="button" class="boton" id="guardar-dni">Guardar y crear mi cuenta</button></section>`}
+  return `${flashHTML()}<div class="titulo-fila"><h1>${dni ? 'El DNI de' : 'El pasaporte de'} <span class="nombre">${esc(m.nombre)}</span></h1><a href="#panel">Volver a mis mascotas</a></div>
   <p class="chico">${dni ? 'Un documento de fantasía del tamaño de una tarjeta (85,6 × 54 mm), con frente y dorso para doblar y plastificar. El QR del dorso lleva a la ficha.' : 'Una libreta de 88 × 125 mm con tapa, contratapa, datos y sellos, en una sola hoja A4. Se recortan las dos piezas, se doblan al medio y se pegan una dentro de la otra.'}</p>
   <div class="botones">
-    <button type="button" class="boton" id="imprimir" ${libre ? '' : 'hidden'}>Imprimir</button>
-    <button type="button" class="boton secundario" id="bajar" ${libre ? '' : 'hidden'}>Bajar imagen para compartir</button>
+    <button type="button" class="boton" id="imprimir">Imprimir</button>
+    <button type="button" class="boton secundario" id="bajar">Bajar imagen para compartir</button>
     <button type="button" class="boton secundario" id="otro">${dni ? 'Ver el pasaporte' : 'Ver el DNI'}</button>
-    ${dni || !libre ? '' : '<button type="button" class="boton secundario" id="ir-destinos">Elegir sus destinos</button>'}
+    ${dni ? '' : '<button type="button" class="boton secundario" id="ir-destinos">Elegir sus destinos</button>'}
   </div>
   <div id="hojas" class="hojas ${S.docTipo}"></div>
   ${!dni && !esCliente(m) ? '<p class="nota-sello">El lugar libre es para el sello exclusivo de la Comunidad küme. Se gana con la primera bolsa.</p>' : ''}
-  ${dni || !libre ? '' : `<form class="tarjeta destinos" id="f-destinos">
+  ${dni ? '' : `<form class="tarjeta destinos" id="f-destinos">
     <h2>¿Por dónde anduvo ${esc(m.nombre)}?</h2>
     <p class="chico">Cada destino es un sello del pasaporte: un viaje de verdad, uno soñado o el sillón del living. Entran hasta ${MAX_DESTINOS}. Si no pone la fecha, la inventamos.</p>
     <div id="d-filas">${(m.sellos || DESTINOS).map(v => filaDestino(v, m.nac)).join('')}</div>
@@ -544,7 +543,6 @@ V.documento = () => {
 V.documento.ancho = true;
 V.documento.listo = () => {
   if (!$('#hojas')) return;
-  $('#guardar-dni')?.addEventListener('click', () => ir('crear'));
   $('#otro').addEventListener('click', () => { S.docTipo = S.docTipo === 'dni' ? 'pasaporte' : 'dni'; render(); });
   const f = $('#f-destinos');
   if (f) {
@@ -586,8 +584,8 @@ const dura = (bolsa, g) => Math.floor(bolsa * 1000 / g);
 
 V.calculadora = () => {
   if (!S.usuario) return `<div class="tarjeta centrado"><p class="volanta">Con su cuenta</p><h1>¿Cuánto come y cuánto le dura la bolsa?</h1>
-    <p>La calculadora usa la fórmula exclusiva de küme, así que es solo para quienes tienen su cuenta. Empiece por el DNI de su mascota: la cuenta se crea al guardarlo.</p>
-    <button type="button" class="boton" id="hacer-dni">Hacer su DNI</button><p><a href="#inicio">Ya tengo mi cuenta</a></p></div>`;
+    <p>La calculadora usa la fórmula exclusiva de küme, así que es solo para quienes tienen su cuenta.</p>
+    <button type="button" class="boton" id="ir-crear">Crear mi cuenta</button><p><a href="#ingreso">Ya tengo mi cuenta</a></p></div>`;
   const m = mascota(S.racionId) || S.mascotas[0]; if (!m) return sinMascotas;
   const op = (n, o, el) => Object.entries(o).map(([k, t]) => `<label><input type="radio" name="${n}" value="${k}" ${k === el ? 'checked' : ''}><span>${t}</span></label>`).join('');
   return `<h1>¿Cuánto come por día?</h1>
@@ -609,7 +607,7 @@ V.calculadora = () => {
 };
 V.calculadora.ancho = true;
 V.calculadora.listo = () => {
-  $('#hacer-dni')?.addEventListener('click', hacerDni);
+  $('#ir-crear')?.addEventListener('click', () => { S.quiereDni = false; ir('crear'); });
   if (!S.mascotas.length) return;
   const f = $('#f-racion'); if (!f) return;
   const m = mascota(+$('#r-masc').value), t = RACION[m.especie || 'perro'];
@@ -653,7 +651,7 @@ const tablaRacion = esp => {
 const VETE = 'Ante cualquier duda, consulte con su Médico Veterinario.';
 const PERMISO = { cuenta: 'No necesita permiso: es de la cuenta', nov: 'Solo a quienes aceptaron novedades', bolsa: 'Solo a quienes pidieron el aviso de la bolsa' };
 const CORREOS = [
-  { g: 0, cuando: 'Al crear la cuenta', p: 'cuenta', asunto: 'El DNI de Simón ya está listo', titulo: 'Simón ya tiene documentos', texto: ['Imprima su DNI, dóblelo al medio y, si quiere, plastifíquelo para que no se moje.', 'Y ponga su QR en el collar: Si un día se pierde, quien lo encuentre lo escanea y le avisa a usted.'], boton: 'Ver el DNI de Simón', accion: 'panel' },
+  { g: 0, cuando: 'Al hacer su primer DNI', p: 'cuenta', asunto: 'El DNI de Simón ya está listo', titulo: 'Simón ya tiene documentos', texto: ['Imprima su DNI, dóblelo al medio y, si quiere, plastifíquelo para que no se moje.', 'Y ponga su QR en el collar: Si un día se pierde, quien lo encuentre lo escanea y le avisa a usted.'], boton: 'Ver el DNI de Simón', accion: 'panel' },
   { g: 0, cuando: 'A los 5 días', p: 'nov', asunto: 'Dé vuelta la bolsa', titulo: 'Dos números que conviene mirar', texto: ['Tome la bolsa del alimento que come Simón, dela vuelta y busque: Proteína bruta y extracto etéreo, que es la grasa.', 'En küme Perros son 28 % y 16 %, como mínimo. Compare.', VETE], boton: 'Calcular cuánto comería Simón', accion: 'calculadora' },
   { g: 0, cuando: 'A los 12 días, y es el último', p: 'nov', asunto: 'Quiénes están detrás de küme', titulo: 'Dos veterinarios y una fórmula', texto: ['küme está formulado por los Dres. Sandra Rivadulla y Daniel Pampin, médicos veterinarios con más de 30 años de trayectoria.', 'Si quiere preguntarnos algo sobre küme, escríbanos a info@kume.com.ar.'], boton: 'Conocer küme', accion: 'tienda' },
   { g: 1, cuando: 'Al anotar la primera bolsa', p: 'cuenta', asunto: 'Goyo ya es de la Comunidad küme', titulo: '¡Un sello nuevo para Goyo!', foto: 'assets/goyo-foto.jpg', texto: ['Con su primera bolsa, Goyo se ganó el sello exclusivo de la Comunidad küme. Ya está estampado en su pasaporte.'], boton: 'Ver su pasaporte', accion: 'panel' },
